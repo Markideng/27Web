@@ -59,8 +59,6 @@ export const LINKS = {
   /** Todo link do autor aponta para a empresa (decisão de 21/12/2026). */
   linkedin: 'https://www.linkedin.com/company/markideng/',
   email: 'markideng@markideng.com',
-  /** Site antigo (currículo), intacto, depois da troca de domínio. */
-  profile: 'https://markideng.github.io/web/',
 };
 
 /**

@@ -14,7 +14,7 @@ Feito em Astro, publicado no GitHub Pages por GitHub Actions. Versão 1 montada 
 
 1. Vender o livro: botão de compra visível sem interação em toda página.
 2. Mostrar projetos e artefatos (ferramentas do livro, Fases da Lua, Miragi Flow…).
-3. Currículo de forma indireta: só um link discreto na página About.
+3. Currículo de forma indireta: o site antigo fica em `markideng.github.io/web/`, **sem nenhum link** a partir deste site (decisão de 21/12/2026).
 
 Links do autor apontam para a empresa: LinkedIn `linkedin.com/company/markideng/`, e-mail `markideng@markideng.com`.
 
