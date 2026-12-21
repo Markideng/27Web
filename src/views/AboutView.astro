@@ -44,15 +44,17 @@ const C = {
       {CONTACT_ENDPOINT && (
         <form class="contact card" data-endpoint={CONTACT_ENDPOINT} data-sent={C.sent} data-fail={C.fail}>
           <div class="row">
-            <div><label for="c-name">{C.name}</label><input id="c-name" name="name" required autocomplete="name" /></div>
-            <div><label for="c-email">{C.email}</label><input id="c-email" name="email" type="email" required autocomplete="email" /></div>
+            <div><label for="c-name">{C.name}</label><input id="c-name" name="name" required maxlength="100" autocomplete="name" /></div>
+            <div><label for="c-email">{C.email}</label><input id="c-email" name="email" type="email" required maxlength="150" autocomplete="email" /></div>
           </div>
           <div class="row">
-            <div><label for="c-org">{C.org}</label><input id="c-org" name="org" autocomplete="organization" /></div>
+            <div><label for="c-org">{C.org}</label><input id="c-org" name="org" maxlength="150" autocomplete="organization" /></div>
             <div><label for="c-reason">{C.reason}</label>
               <select id="c-reason" name="reason">{C.reasons.map((r) => <option>{r}</option>)}</select></div>
           </div>
-          <div><label for="c-msg">{C.msg}</label><textarea id="c-msg" name="message" rows="5" required></textarea></div>
+          <div><label for="c-msg">{C.msg}</label><textarea id="c-msg" name="message" rows="5" required maxlength="2000"></textarea></div>
+          <!-- Campo-isca contra robôs: pessoas não veem; se vier preenchido, o script descarta a mensagem. -->
+          <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
           <label class="consent"><input type="checkbox" name="consent" required /> {C.consent}</label>
           <button class="btn" type="submit">{C.send}</button>
           <p class="status" role="status" aria-live="polite"></p>
@@ -85,6 +87,7 @@ const C = {
   .narrow { max-width: 760px; }
   .contact { display: grid; gap: 1rem; margin-top: 1.25rem; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .consent { display: flex; gap: 0.6rem; align-items: flex-start; color: var(--text); font-size: 0.9rem; }
   .status { margin: 0; color: var(--euvalia); }
   .direct { display: flex; align-items: center; gap: 1.5rem; margin-top: 1.25rem; flex-wrap: wrap; }

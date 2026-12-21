@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "csp": "node scripts/tool-csp.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
@@ -17,5 +18,8 @@
   },
   "devDependencies": {
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   }
 }

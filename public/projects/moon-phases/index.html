@@ -2,11 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wyzL/YuvOfapyaa+j6/vHqX+9uDi/u/jXy2WebkpNNc=' 'sha256-ysRZfogXlxawiIWfKBuUvk70uo71lbSjpW3k4AQhWl8=' 'sha256-Gd6QvnePFv/XhsI0FR/ZPMMO6fWlmcWCP2tJeI1j2h4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulador de Fases da Lua por Localização</title>
 <link rel="icon" type="image/png" href="../../favicon-32.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../fonts/fonts.css">
 <style>
 :root{
   color-scheme: dark;
@@ -211,7 +211,7 @@ header.topbar{display:flex;justify-content:space-between;align-items:center;gap:
 .controls .row{gap:8px 12px}
 .timebar{margin-top:8px}
 /* bandeiras */
-.fl,.lbl3d .l.flagl{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.fl,.lbl3d .l.flagl{font-family:"Twemoji Country Flags","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .lbl3d .l.flagl{font-size:22px;line-height:1;padding:3px 6px;border-radius:10px;border-width:2px;background:rgba(8,12,26,.6)}
 .lbl3d .l.flagl.a{border-color:#ff6b6b}.lbl3d .l.flagl.b{border-color:#4fd1c5}
 .lbl3d .l.pole{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:700;padding:1px 7px;color:#fff;border-color:#ffffff55}
@@ -659,7 +659,7 @@ en:{
  noteTide:"Theoretical model (Moon + Sun): it shows the rhythm of the tides, not a port's exact height. Not for navigation; check the official tide table.",
  tideAria:"Chart of today's tide",
  hCyc:"Lunar cycle", subCyc:"From one new moon to the next, here and in the opposite hemisphere. Click a day to jump to it.", oppRow:"Opposite hemisphere",
- footer:"Computed in the browser with simplified algorithms by Jean Meeus (<i>Astronomical Algorithms</i>). Eclipse times are approximate (a few minutes).",
+ footer:"Computed in the browser with simplified algorithms by Jean Meeus (<i>Astronomical Algorithms</i>). Eclipse times are approximate (a few minutes). Flag artwork: Twemoji (CC BY 4.0).",
  hN:"Northern Hemisphere", hS:"Southern Hemisphere", hEq:"Equator",
  ph:["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"],
  dirs:["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"], card8:["N","NE","E","SE","S","SW","W","NW"],
@@ -702,7 +702,7 @@ es:{
  noteTide:"Modelo teórico (Luna + Sol): muestra el ritmo de las mareas, no la altura exacta de un puerto. No usar para navegación; consulta la tabla de mareas oficial.",
  tideAria:"Gráfico de la marea del día",
  hCyc:"Ciclo lunar", subCyc:"De una luna nueva a la siguiente, aquí y en el hemisferio opuesto. Haz clic en un día para ir a él.", oppRow:"Hemisferio opuesto",
- footer:"Cálculos en el navegador con algoritmos simplificados de Jean Meeus (<i>Astronomical Algorithms</i>). Las horas de los eclipses son aproximadas (unos minutos).",
+ footer:"Cálculos en el navegador con algoritmos simplificados de Jean Meeus (<i>Astronomical Algorithms</i>). Las horas de los eclipses son aproximadas (unos minutos). Arte de las banderas: Twemoji (CC BY 4.0).",
  hN:"Hemisferio Norte", hS:"Hemisferio Sur", hEq:"Línea del Ecuador",
  ph:["Luna Nueva","Luna Creciente","Cuarto Creciente","Gibosa Creciente","Luna Llena","Gibosa Menguante","Cuarto Menguante","Luna Menguante"],
  dirs:["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"], card8:["N","NE","E","SE","S","SO","O","NO"],
@@ -745,7 +745,7 @@ pt:{
  noteTide:"Modelo teórico (Lua + Sol): mostra o ritmo das marés, não a altura exata de um porto. Não use para navegação; consulte a tábua de marés oficial.",
  tideAria:"Gráfico da maré do dia",
  hCyc:"Ciclo lunar", subCyc:"De uma lua nova à próxima, aqui e no hemisfério oposto. Clique em um dia para ir até ele.", oppRow:"Hemisfério oposto",
- footer:"Cálculos feitos no navegador com algoritmos simplificados de Jean Meeus (<i>Astronomical Algorithms</i>). Os horários dos eclipses são aproximados (alguns minutos).",
+ footer:"Cálculos feitos no navegador com algoritmos simplificados de Jean Meeus (<i>Astronomical Algorithms</i>). Os horários dos eclipses são aproximados (alguns minutos). Arte das bandeiras: Twemoji (CC BY 4.0).",
  hN:"Hemisfério Norte", hS:"Hemisfério Sul", hEq:"Linha do Equador",
  ph:["Lua Nova","Lua Crescente","Quarto Crescente","Crescente Gibosa","Lua Cheia","Minguante Gibosa","Quarto Minguante","Lua Minguante"],
  dirs:["N","NNE","NE","ENE","L","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"], card8:["N","NE","L","SE","S","SO","O","NO"],
@@ -1195,7 +1195,7 @@ S.loc=findCity("Joinville");
 setWallFromMs(Date.now());
 setLocation(S.loc);
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <script type="module">
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";

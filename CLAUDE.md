@@ -7,8 +7,11 @@ Feito em Astro, publicado no GitHub Pages por GitHub Actions. Versão 1 montada 
 
 1. **Todo arquivo novo vai para este repositório.**
 2. **O site antigo não é editado.** Ele está em `Markideng/web` e continuará em `markideng.github.io/web/` como currículo quase oculto. Única ação permitida lá: remover o domínio no dia da troca (`docs/PUBLICAR.md`, Parte 2), com o "ok" do autor.
+   Exceção autorizada pelo autor em 21/12/2026 (auditoria de segurança): limpar dados pessoais do site antigo (endereço, celular, QR do WhatsApp, PDFs de currículo, GPS das fotos) e pôr `noindex`.
 3. **Não inventar** números, depoimentos, casos, fórmulas ou regras. Faltou → perguntar ao autor.
 4. Depois de qualquer mudança: `npm test` e `npm run build`. Os dois precisam passar.
+5. Mexeu num script de `public/projects/*/index.html`? Rode `npm run csp` antes de testar: a política de segurança de cada ferramenta lista o hash do script, e o teste falha se estiver desatualizado.
+6. Nada de recurso externo (fontes, scripts, imagens) no site nem nas ferramentas: tudo fica neste repositório (`public/projects/fonts/`, `public/projects/moon-phases/vendor/`). O teste confere as ferramentas.
 
 ## Objetivos (em ordem)
 
@@ -36,6 +39,8 @@ Inglês na raiz (`/`), português em `/pt/`, mesmos caminhos. Termos: EN "Valia 
 | `.github/workflows/deploy.yml` | Build e publicação; o endereço vem das configurações do Pages (`configure-pages`); variáveis `SITE_URL`/`SITE_BASE` têm prioridade |
 | `docs/PUBLICAR.md` | Passo a passo da prévia e da troca de domínio |
 | `docs/contact-form.gs` | Google Apps Script do formulário de contato |
+| `scripts/tool-csp.mjs` | Calcula a CSP das ferramentas (`npm run csp`) |
+| `public/projects/fonts/` | Fontes das ferramentas (sem Google Fonts); `README.md` da pasta diz a origem e as licenças |
 
 ## Regras das ferramentas (do livro)
 

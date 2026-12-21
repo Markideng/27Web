@@ -3,6 +3,11 @@
 #   sem domínio próprio → https://markideng.github.io/27Web/
 #   com domínio próprio → https://www.markideng.com/
 # As variáveis SITE_URL e SITE_BASE, se existirem, têm prioridade.
+#
+# Segurança deste arquivo:
+# - Cada ação está fixada pelo hash do commit (o comentário diz a versão). Uma tag pode ser movida
+#   por quem controla a ação; o hash não. O Dependabot (.github/dependabot.yml) propõe as atualizações.
+# - Permissões mínimas: o build só lê; só o job de publicação escreve no Pages.
 name: Deploy
 
 on:
@@ -12,8 +17,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -22,32 +25,39 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read # configure-pages lê o endereço do site
     steps:
       # O repositório usa hashes SHA-256, que o actions/checkout ainda não aceita: clone direto.
       - name: Checkout
         run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" .
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
       - id: pages
-        uses: actions/configure-pages@v5
-      - run: npm ci
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      # --ignore-scripts: nenhum pacote roda código de instalação no build. (O build e os testes não dependem disso.)
+      - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run build
         env:
           SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.origin || 'https://markideng.github.io' }}
           SITE_BASE: ${{ vars.SITE_BASE || steps.pages.outputs.base_path || '/' }}
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: dist
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write # publicar no GitHub Pages
+      id-token: write # comprovar a origem da publicação
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

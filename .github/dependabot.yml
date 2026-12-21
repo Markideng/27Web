@@ -1,0 +1,17 @@
+# Atualizações automáticas: o Dependabot abre um pull request quando há versão nova.
+# Os pacotes do site (npm) e as ações do deploy (github-actions) são verificados toda semana.
+# Os testes e o build rodam no PR; você só precisa aceitar.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      astro:
+        patterns: ["astro", "@astrojs/*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
