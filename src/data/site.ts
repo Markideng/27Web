@@ -28,9 +28,9 @@ export const BOOK = {
       { label: 'Hardcover', href: 'https://www.amazon.com/dp/B0HX23F4Z5' },
     ] as StoreLink[],
     /** Imagens em /public/img. Vazio = capa desenhada em CSS. */
-    coverImage: '',   // frente, ex.: 'cover-en.jpg'
-    backImage: '',    // contracapa, ex.: 'back-en.jpg'
-    spineImage: '',   // lombada, ex.: 'spine-en.jpg'
+    coverImage: 'cover-en.jpg',  // frente (da capa dura em inglês)
+    backImage: 'back-en.jpg',    // contracapa
+    spineImage: 'spine-en.jpg',  // lombada
   },
   pt: {
     title: 'Eu, Dis ou Valia',
@@ -41,9 +41,10 @@ export const BOOK = {
       // Impresso pela UICLAP: colar o link da página do livro quando estiver no ar.
       { label: 'Livro impresso (UICLAP)', href: '' },
     ] as StoreLink[],
-    coverImage: '',
-    backImage: '',
-    spineImage: '',
+    // Mesma capa nas duas línguas (decisão do autor, 21/12/2026).
+    coverImage: 'cover-en.jpg',
+    backImage: 'back-en.jpg',
+    spineImage: 'spine-en.jpg',
     isbnPrint: '978-65-02-60627-8',
   },
 };
@@ -71,8 +72,8 @@ export const CONTACT_ENDPOINT = '';
 export const PROJECTS = [
   {
     slug: 'moon-phases',
-    // Cópia local pendente: quando public/projects/moon-phases/index.html existir, trocar por '/projects/moon-phases/'.
-    url: 'https://claude.ai/artifact/ABj9Ruko5mH829ALKiVvMU',
+    // Cópia local em public/projects/moon-phases/ (independente do claude.ai).
+    url: '/projects/moon-phases/',
     en: {
       name: 'Moon Phase Simulator',
       blurb: 'Simulates the phases of the Moon for a chosen location.',

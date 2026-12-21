@@ -52,9 +52,9 @@ Inglês na raiz (`/`), português em `/pt/`, mesmos caminhos. Termos: EN "Matriz
 
 ## Pendências
 
-- [ ] Link da UICLAP; capas reais (frente, contracapa e lombada em `public/img/`, nomes em `BOOK.*.coverImage/backImage/spineImage`); URL do formulário de contato.
+- [ ] Link da UICLAP; URL do formulário de contato.
 - [ ] Títulos dos capítulos em inglês: conferir com a edição em inglês (`CONTENTS.en`).
 - [ ] Textos de chamada (home e página do livro) são rascunho: o autor aprova ou troca.
 - [x] Miragi Flow copiado para `public/projects/miragi-flow/`.
-- [ ] Fases da Lua: falta o HTML do autor em `public/projects/moon-phases/`.
+- [x] Fases da Lua copiado para `public/projects/moon-phases/`.
 - [ ] Troca de domínio até 30/12 (`docs/PUBLICAR.md`, Parte 2).

@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de Fases da Lua por Localização</title>
+<link rel="icon" href="../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0a0e1a; --panel:#111829; --panel2:#172038; --line:#253050; --line2:#1c2640;
+  --text:#eef0f6; --text2:#b9c0d3; --muted:#8a93ab;
+  --moon:#f3d58a; --sun:#ffb54a; --series:#3987e5; --good:#5fcf8e;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:15px;line-height:1.5}
+body{background:
+  radial-gradient(1200px 600px at 80% -10%, #1b2a55 0%, transparent 60%),
+  radial-gradient(900px 500px at -10% 10%, #1a1838 0%, transparent 55%), var(--bg);}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 60px}
+header h1{font-family:Fraunces,serif;font-weight:700;font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:4px 0 4px;letter-spacing:-.01em}
+header p{color:var(--text2);margin:0;max-width:760px;font-size:14px}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--moon)}
+h2{font-family:Fraunces,serif;font-weight:500;font-size:21px;margin:0 0 4px}
+h3{font-size:15px;margin:14px 0 4px;font-weight:600}
+.sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.panel{background:linear-gradient(180deg,var(--panel) 0%, #0f1526 100%);border:1px solid var(--line2);border-radius:var(--radius);padding:18px}
+.grid{display:grid;gap:16px;margin-top:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g-main{grid-template-columns:minmax(320px,1fr) 1.35fr;align-items:stretch}
+@media (max-width:920px){.g2,.g-main{grid-template-columns:1fr}}
+
+/* controls */
+.controls{position:sticky;top:0;z-index:20;margin-top:18px;background:rgba(14,20,36,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+select,input{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px 9px;font:inherit;font-size:14px;min-height:36px}
+input[type=number]{width:96px}
+select:focus,input:focus,button:focus-visible{outline:2px solid var(--series);outline-offset:1px}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}
+button:hover{border-color:#3a4a74;background:#1d2845}
+button.primary{background:#2a4f8f;border-color:#3b67b3}
+button.primary:hover{background:#335da6}
+@media (max-width:760px){.controls{position:static}}
+.timebar{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.timebar input[type=range]{flex:1;min-width:220px;accent-color:var(--moon);padding:0;min-height:auto;background:none;border:none}
+.clock{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--text2)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--text2)}
+.pill b{color:var(--text);font-weight:600}
+
+/* main moon */
+.bigmoon{display:flex;flex-direction:column;align-items:center;text-align:center}
+.bigmoon svg{width:min(100%,280px);height:auto}
+.shape{font-family:Fraunces,serif;font-size:20px;margin:4px 0 2px}
+.shape .L{display:inline-block;min-width:1.2em;color:var(--moon);font-size:34px;line-height:1;vertical-align:-4px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px;margin-top:12px;text-align:left;width:100%}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-family:"IBM Plex Mono",monospace;font-size:13px}
+.next{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;width:100%}
+.next div{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:6px 4px;font-size:11.5px;color:var(--text2)}
+.next b{display:block;font-size:12.5px;color:var(--text);font-family:"IBM Plex Mono",monospace;font-weight:500}
+
+.sky svg{width:100%;height:auto;display:block;border-radius:10px}
+.note{font-size:12.5px;color:var(--muted);margin-top:8px}
+.callout{border-left:3px solid var(--moon);background:#151d33;padding:10px 12px;border-radius:0 10px 10px 0;font-size:14px;color:var(--text2);margin-top:10px}
+.callout b{color:var(--text)}
+
+/* compare */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.cards{grid-template-columns:1fr}}
+.card{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:12px;text-align:center;position:relative}
+.card.main{border-color:#5a4c22;box-shadow:inset 0 0 0 1px #3d3417}
+.card select{width:100%;font-size:13px;min-height:32px;padding:5px 7px}
+.card .ttl{font-weight:600;font-size:14px;margin-bottom:6px}
+.card .hemi{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+.card .big svg{width:150px;height:150px}
+.card .L{font-family:Fraunces,serif;font-size:28px;color:var(--moon);line-height:1}
+.card .cap{font-size:12px;color:var(--text2)}
+.card .now{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.card .now svg{width:46px;height:46px;flex:none}
+.card .now div{font-size:11.5px;color:var(--muted);text-align:left}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:none;border-radius:0;min-height:30px;font-size:12.5px;padding:4px 10px;background:transparent;color:var(--text2)}
+.seg button.on{background:#2a4f8f;color:#fff}
+
+.diagram svg{width:100%;height:auto;display:block}
+.explain p{color:var(--text2);margin:6px 0}
+.explain b{color:var(--text)}
+
+/* tide */
+.tidehead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;justify-content:space-between}
+.chartbox{position:relative;margin-top:10px}
+.chartbox svg{width:100%;height:auto;display:block}
+.tip{position:absolute;pointer-events:none;background:#0b1122;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12.5px;color:var(--text);white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .08s}
+.tip span{color:var(--muted)}
+table.ext{border-collapse:collapse;width:100%;margin-top:10px;font-size:13px}
+table.ext th,table.ext td{padding:5px 8px;border-bottom:1px solid var(--line2);text-align:left}
+table.ext th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+table.ext td{font-family:"IBM Plex Mono",monospace}
+.warn{background:#2a2312;border:1px solid #5a4a1c;color:#f0dca0;border-radius:10px;padding:8px 11px;font-size:13px;margin-top:10px}
+
+/* strip */
+.strip{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:center;margin-top:6px}
+.strip .lab{font-size:12px;color:var(--text2);text-align:right}
+.striprow{display:flex;gap:2px;overflow-x:auto;padding-bottom:4px}
+.day{flex:none;width:38px;text-align:center;cursor:pointer;border-radius:8px;padding:3px 0;border:1px solid transparent;background:none;min-height:auto}
+.day:hover{background:#1a2440}
+.day.cur{border-color:var(--moon);background:#1d2238}
+.day svg{width:32px;height:32px;display:block;margin:0 auto}
+.day small{display:block;font-size:10px;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+
+/* 3D infantil */
+.kid{margin-top:16px;border-color:#3a3360;background:linear-gradient(180deg,#151a36 0%,#0f1428 100%)}
+.kid h2{font-size:25px}
+.kidhead{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:flex-end}
+.kidbtns{display:flex;gap:8px;flex-wrap:wrap}
+.kidbtns button{font-size:15px;padding:8px 14px;border-radius:99px}
+.kidbtns button.on{background:#f3d58a;color:#1a1530;border-color:#f3d58a;font-weight:600}
+.v3d{position:relative;height:clamp(400px,58vw,640px);border-radius:14px;overflow:hidden;background:#03050c;margin-top:14px;touch-action:none;--s:200px}
+.v3d canvas{display:block;width:100%;height:100%;cursor:grab}
+.lbl3d .l{position:absolute;transform:translate(-50%,-50%);font-size:13.5px;padding:3px 10px;border-radius:99px;background:rgba(8,12,26,.72);border:1px solid #ffffff26;white-space:nowrap;pointer-events:none;font-weight:600}
+.lbl3d .l.sm{font-size:11.5px;font-weight:500;color:#cfd5e6}
+.lbl3d .l.eq{color:#ffd34d;border-color:#ffd34d55}
+.lbl3d .l.sun{color:#ffd27a}.lbl3d .l.moon{color:#f3d58a}
+.lbl3d .l.a{border-color:#ff6b6b;color:#ffb3b3}.lbl3d .l.b{border-color:#4fd1c5;color:#a7f0e8}
+.lbl3d .l.sunl{color:#ffcf7a;border-color:#ffb54a55}
+.hud{position:absolute;top:10px;left:12px;font-size:13px;background:rgba(8,12,26,.72);border:1px solid #ffffff1f;border-radius:10px;padding:6px 10px;color:var(--text2);pointer-events:none}
+.hud b{color:var(--text)}
+.inset{position:absolute;bottom:12px;width:var(--s);height:var(--s);border:3px solid;border-radius:16px;pointer-events:none;box-shadow:0 6px 24px #0008}
+#insA{left:12px;border-color:#ff6b6b}#insB{right:12px;border-color:#4fd1c5}
+.inset .cap{position:absolute;top:0;left:0;right:0;font-size:12.5px;font-weight:600;padding:4px 9px;background:rgba(5,8,18,.78);border-radius:12px 12px 0 0}
+.inset .big{position:absolute;bottom:2px;right:10px;font-family:Fraunces,serif;font-size:44px;color:var(--moon);text-shadow:0 2px 8px #000;line-height:1.1}
+.inset .msg:empty{display:none}
+.inset .msg{position:absolute;left:8px;right:8px;top:42%;font-size:12px;text-align:center;background:rgba(5,8,18,.7);border-radius:8px;padding:5px}
+.inset.pulse{animation:pulse 1s ease-in-out 4}
+@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 0 6px #f3d58a66}}
+.eyecap{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:min(92%,640px);background:rgba(8,12,26,.8);border:1px solid #ffffff26;border-radius:12px;padding:8px 14px;font-size:14.5px;text-align:center}
+.eyecap .L{font-family:Fraunces,serif;font-size:28px;color:var(--moon);vertical-align:-5px;margin-left:4px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:15px}
+.story{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-top:14px;background:#1a2042;border:1px solid #33396a;border-radius:14px;padding:14px 18px}
+.story .emo{font-size:52px;line-height:1}
+.story p{font-size:17px;margin:4px 0 10px;color:var(--text)}
+.stnum{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--moon);font-weight:600}
+.stnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dots{display:inline-flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:#3a4470;display:inline-block}.dots i.on{background:var(--moon)}
+.kidctl{display:flex;flex-wrap:wrap;gap:12px 18px;margin-top:14px;align-items:flex-end}
+.kidctl .grow{flex:1;min-width:240px}
+.kidctl .rowi{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kidctl input[type=range]{flex:1;accent-color:var(--moon);min-height:auto;padding:0;background:none;border:none}
+@media (max-width:600px){.v3d{height:540px}.inset .cap{font-size:11px}.inset .msg{font-size:11px}}
+@media (max-width:600px){.story{grid-template-columns:1fr}.story .emo{font-size:40px}}
+
+
+.v3d.country #insA,.v3d.country #insB{left:auto;right:12px;bottom:12px}
+.zoombar{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:calc(100% - var(--s) - 44px);background:rgba(10,13,30,.88);border:2px solid #f3d58a;border-radius:14px;padding:7px 10px;z-index:3}
+.zoombar .zt{font-weight:700;font-size:14px;color:var(--moon)}
+.zoombar button{min-height:32px;padding:4px 10px;font-size:13.5px;border-radius:99px}
+.zoombar #zIn,.zoombar #zOut{width:34px;padding:0;font-size:18px;font-weight:700}
+.zoombar input{flex:1;min-width:110px;accent-color:var(--moon);min-height:auto;padding:0;background:none;border:none}
+.lbl3d .l.np{color:#fff;border-color:#ffffff66;font-weight:700;font-size:12.5px}
+.kidbtns button.ca{border-color:#ff6b6b88}.kidbtns button.cb{border-color:#4fd1c588}
+.kidbtns button.ca.on{background:#ff6b6b;border-color:#ff6b6b;color:#1a0f14}
+.kidbtns button.cb.on{background:#4fd1c5;border-color:#4fd1c5;color:#0b1f1d}
+.kidbtns .flipbtn{background:#3b2f6b;border-color:#7a66d9;font-weight:600}
+.kidbtns .flipbtn:hover{background:#4a3b86}
+.lbl3d .l.country{z-index:2;display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:4px 11px;border-radius:12px;border-width:2px}
+.lbl3d .l.country b{font-size:15px;letter-spacing:.04em}
+.lbl3d .l.country small{font-size:10.5px;font-weight:500;color:var(--text2)}
+.lbl3d .l.country.me{box-shadow:0 0 0 3px #ffffff30}
+.lbl3d .l.country.other::after{content:attr(data-flip);display:block;font-size:11.5px;margin-top:3px;color:#fff;background:#7a66d9;border-radius:8px;padding:2px 7px}
+.banner{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(94%,620px);background:rgba(10,13,30,.88);border:2px solid #7a66d9;border-radius:14px;padding:9px 14px;font-size:14px;text-align:center;color:var(--text2);box-shadow:0 8px 30px #0009}
+.banner .bt{font-size:16.5px;font-weight:700;color:var(--text);margin-bottom:3px}
+.banner .bt span{font-weight:500;color:var(--muted);font-size:13px}
+.banner b{color:var(--text)}
+.banner .L{font-family:Fraunces,serif;font-size:26px;color:var(--moon);vertical-align:-4px;margin:0 2px}
+.banner .flipline{margin-top:6px;padding:6px 9px;border-radius:10px;background:#3b2f6b;color:#fff;font-size:14px}
+.banner .flipline.ok{background:#1f3550}
+.eyebtn{position:absolute;right:12px;top:12px;z-index:3;background:#f3d58a;color:#1a1530;border:none;font-weight:700;border-radius:99px;padding:8px 14px}
+.eyebtn:hover{background:#ffe3a3}
+.flipbadge{z-index:3;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100% - 2*var(--s) - 48px);background:#3b2f6b;border:2px solid #9d8cf0;color:#fff;border-radius:14px;padding:7px 12px;font-size:14px;text-align:center;line-height:1.35;box-shadow:0 6px 24px #0008}
+.flipbadge .spin{display:inline-block;font-size:22px;animation:flip 2.4s ease-in-out infinite;vertical-align:-3px}
+@keyframes flip{0%,30%{transform:rotate(0)}50%,80%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+.flipbadge.pulse{animation:pulse2 1s ease-in-out 4}
+@keyframes pulse2{50%{box-shadow:0 0 0 7px #9d8cf066}}
+.banner.outside{position:static;transform:none;width:auto;margin-top:10px}
+@media (max-width:600px){.zoombar{flex-wrap:nowrap;padding:5px 7px;gap:4px}.zoombar .zt,.zoombar #zFar,.zoombar #zNear{display:none}.zoombar input{min-width:50px}.v3d.country .inset .cap{font-size:10px;line-height:1.2;padding:3px 6px}}
+@media (max-width:600px){.flipbadge{left:12px;right:12px;transform:none;max-width:none;bottom:calc(var(--s) + 22px);font-size:12.5px}.banner{font-size:12.5px}.banner .bt{font-size:14.5px}.eyebtn{top:10px;right:10px;font-size:13px;padding:6px 11px}}
+
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.langseg button{min-height:34px;padding:5px 14px;font-size:13.5px}
+.phaseBig{font-family:Fraunces,serif;font-size:30px;font-weight:700;color:var(--moon);margin:4px 0 6px;line-height:1.1}
+.nexth{width:100%;text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:14px}
+.nexth+.next{margin-top:6px}
+.why{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:6px}
+@media (max-width:1000px){.why{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.why{grid-template-columns:1fr}}
+.why h3{margin-top:4px}
+
+/* cabeçalho compacto */
+header.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:nowrap}
+.brand{min-width:0}
+.topright{display:flex;align-items:center;gap:14px;flex:none}
+.logo{width:52px;height:52px;display:block;opacity:.95}
+.langseg button{min-height:32px;padding:4px 12px;font-size:13px;font-weight:600;letter-spacing:.04em}
+@media (max-width:640px){header.topbar{flex-wrap:wrap}.topright{width:100%;justify-content:space-between}.logo{width:40px;height:40px}}
+.controls .row{gap:8px 12px}
+.timebar{margin-top:8px}
+/* bandeiras */
+.fl,.lbl3d .l.flagl{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.lbl3d .l.flagl{font-size:22px;line-height:1;padding:3px 6px;border-radius:10px;border-width:2px;background:rgba(8,12,26,.6)}
+.lbl3d .l.flagl.a{border-color:#ff6b6b}.lbl3d .l.flagl.b{border-color:#4fd1c5}
+.lbl3d .l.pole{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:700;padding:1px 7px;color:#fff;border-color:#ffffff55}
+.kidbtns button.csun{border-color:#ffb54a88}.kidbtns button.csun.on{background:#ffb54a;border-color:#ffb54a;color:#2a1a00}
+button.toggle{opacity:.6}button.toggle.on{opacity:1;border-color:#9d8cf0;background:#2a2550}
+button:disabled{opacity:.6;cursor:progress}
+.eclbadge{position:absolute;top:10px;right:12px;max-width:min(60%,460px);z-index:3;background:rgba(60,20,10,.85);border:2px solid #e07a4a;border-radius:12px;padding:6px 11px;font-size:13.5px;font-weight:600;color:#ffe2d2;pointer-events:none}
+.v3d.country .eclbadge{top:auto;bottom:calc(var(--s) + 26px)}
+/* Como você vê a Lua */
+.you h2,.sky h2{margin-bottom:2px}
+.youGrid{display:grid;grid-template-columns:minmax(150px,200px) 1fr;gap:16px;align-items:center;margin-top:6px}
+.youGrid #bigMoon svg{width:100%;height:auto;display:block}
+.youInfo{min-width:0}
+.youInfo .phaseBig{margin:0 0 6px;font-size:28px}
+.youInfo .facts{margin-top:10px}
+.eclpill{margin-top:8px;display:inline-block;font-size:12.5px;font-weight:600;border-radius:10px;padding:4px 9px;background:#3c1a0e;border:1px solid #e07a4a;color:#ffe2d2}
+.you .next{grid-template-columns:repeat(4,1fr)}
+@media (max-width:480px){.youGrid{grid-template-columns:120px 1fr;gap:12px}.youInfo .phaseBig{font-size:22px}.you .next{grid-template-columns:repeat(2,1fr)}}
+/* Seu céu agora */
+.sky{display:flex;flex-direction:column}
+.sky #sky{flex:1;display:flex;align-items:center}
+.sky .callout{margin-top:10px}
+.v3d.sunmode .zoombar{left:50%;transform:translateX(-50%);max-width:calc(100% - 2*var(--s) - 60px)}
+@media (max-width:600px){.v3d.sunmode .zoombar{left:12px;transform:none;max-width:calc(100% - var(--s) - 44px)}.v3d.sunmode #insA{display:none}}
+@media (max-width:600px){.flipbadge{display:none!important}}
+.pill.official{background:#12324f;border-color:#3987e5;color:#d6e7ff}
+.warn.info{background:#14253f;border-color:#2f5a8f;color:#cfe0f7}
+footer{color:var(--muted);font-size:12.5px;margin-top:26px;line-height:1.6}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar">
+  <div class="brand">
+    <div class="eyebrow" data-i18n="eyebrow"></div>
+    <h1 data-i18n="title"></h1>
+    <p data-i18n="intro"></p>
+  </div>
+  <div class="topright">
+    <div class="seg langseg" id="langSeg" role="group" aria-label="Language">
+      <button data-lang="en">EN</button><button data-lang="es">ES</button><button data-lang="pt">PT</button>
+    </div>
+    <img class="logo" alt="Logo" src="data:image/png;base64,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">
+  </div>
+</header>
+
+<section class="controls">
+  <div class="row">
+    <div class="field"><label for="selCountry" data-i18n="lblCountry"></label><select id="selCountry"></select></div>
+    <div class="field"><label for="selCity" data-i18n="lblCity"></label><select id="selCity"></select></div>
+    <div class="field"><label for="search" data-i18n="lblSearch"></label><input id="search" list="cityList" data-i18n-ph="phSearch" style="width:170px"><datalist id="cityList"></datalist></div>
+    <div class="field"><label for="lat" data-i18n="lblLat"></label><input id="lat" type="number" step="0.01" min="-89.9" max="89.9"></div>
+    <div class="field"><label for="lon" data-i18n="lblLon"></label><input id="lon" type="number" step="0.01" min="-180" max="180"></div>
+    <div class="field"><label for="date" data-i18n="lblDate"></label><input id="date" type="date"></div>
+    <div class="field"><label for="time" data-i18n="lblTime"></label><input id="time" type="time"></div>
+    <button id="btnNow" class="primary" data-i18n="btnNow"></button>
+  </div>
+  <div class="timebar">
+    <input id="slider" type="range" min="0" max="1439" step="1" data-i18n-aria="lblTime">
+    <button id="btnPlay" class="primary" style="min-width:96px"></button>
+    <select id="speed" data-i18n-aria="speedAria"></select>
+    <span class="clock" id="clock"></span>
+  </div>
+</section>
+
+<section class="panel kid" id="sec3d" aria-labelledby="h-3d">
+  <div class="kidhead">
+    <div>
+      <h2 id="h-3d" data-i18n="h3d"></h2>
+      <p class="sub" style="margin:0" data-i18n="sub3d"></p>
+    </div>
+    <div class="kidbtns" id="camBtns">
+      <button data-cam="space" class="on" data-i18n="camSpace"></button>
+      <button data-cam="sun" class="csun" data-i18n="camSun"></button>
+      <button data-cam="a" id="camA" class="ca">A</button>
+      <button data-cam="b" id="camB" class="cb">B</button>
+      <button id="btnFlip" class="flipbtn" data-i18n="flip"></button>
+    </div>
+  </div>
+
+  <div class="v3d" id="v3d">
+    <canvas id="c3d" data-i18n-aria="h3d"></canvas>
+    <div class="lbl3d" id="lbl3d"></div>
+    <div class="hud" id="hud3d"></div>
+    <div class="eclbadge hidden" id="eclBadge"></div>
+    <div class="zoombar hidden" id="zoomBar">
+      <span class="zt">🔭</span>
+      <button id="zFar" data-i18n="zFar"></button>
+      <button id="zOut" aria-label="−">−</button>
+      <input type="range" id="zoomR" min="0" max="100" value="0" aria-label="Zoom">
+      <button id="zIn" aria-label="+">+</button>
+      <button id="zNear" data-i18n="zNear"></button>
+    </div>
+    <div class="inset" id="insA"><div class="cap"></div><div class="msg"></div></div>
+    <div class="inset" id="insB"><div class="cap"></div><div class="msg"></div></div>
+    <div class="flipbadge" id="flipBadge"></div>
+    <div class="loading" id="load3d" data-i18n="loading"></div>
+  </div>
+
+  <div class="kidctl">
+    <div class="field grow"><label for="k3moon" data-i18n="lblOrbit"></label>
+      <div class="rowi"><input type="range" id="k3moon" min="0" max="359" step="1"><span id="k3day" class="clock"></span></div></div>
+    <div class="field"><label data-i18n="lblShort"></label>
+      <div class="rowi"><button id="k3cres" data-i18n="k3cres"></button><button id="k3full" data-i18n="k3full"></button><button id="k3wan" data-i18n="k3wan"></button></div></div>
+    <div class="field"><label data-i18n="lblEcl"></label>
+      <div class="rowi"><button id="k3sol" data-i18n="nextSolar"></button><button id="k3lun" data-i18n="nextLunar"></button><button id="k3shadow" class="toggle on" data-i18n="shadowsOn"></button></div></div>
+    <div class="field"><label data-i18n="lblRun"></label>
+      <div class="rowi"><button id="k3play" class="primary"></button></div></div>
+    <div class="field"><label for="k3friend" data-i18n="lblB"></label><select id="k3friend"></select></div>
+    <div class="field"><label data-i18n="lblScale"></label>
+      <div class="rowi"><button id="k3real"></button></div></div>
+  </div>
+  <p class="note" data-i18n="note3d"></p>
+</section>
+
+<div class="grid g-main">
+  <section class="panel you" aria-labelledby="h-you">
+    <h2 id="h-you" data-i18n="hYou"></h2>
+    <p class="sub" id="youSub"></p>
+    <div class="youGrid">
+      <div id="bigMoon"></div>
+      <div class="youInfo">
+        <div class="phaseBig" id="phaseBig"></div>
+        <div class="pill" id="phasePill"></div>
+        <div id="eclPill"></div>
+        <dl class="facts" id="facts"></dl>
+      </div>
+    </div>
+    <div class="nexth" data-i18n="nextH"></div>
+    <div class="next" id="nextPhases"></div>
+  </section>
+  <section class="panel sky" aria-labelledby="h-sky">
+    <h2 id="h-sky" data-i18n="hSky"></h2>
+    <p class="sub" data-i18n="subSky"></p>
+    <div id="sky"></div>
+    <div class="callout" id="skyCallout"></div>
+  </section>
+</div>
+<section class="panel" style="margin-top:16px" aria-labelledby="h-tide">
+  <div class="tidehead">
+    <div>
+      <h2 id="h-tide" data-i18n="hTide"></h2>
+      <p class="sub" style="margin:0" id="tideSub"></p>
+    </div>
+    <div class="row" id="tideInputs">
+      <div class="field"><label for="tideA" data-i18n="lblA"></label><input id="tideA" type="number" step="0.1" min="0.1" max="15" value="1.0"></div>
+      <div class="field"><label for="tideLag" data-i18n="lblLag"></label><input id="tideLag" type="number" step="0.25" min="-12" max="12" value="0"></div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:10px" id="tidePills"></div>
+  <div class="chartbox" id="tideBox"><div id="tideChart"></div><div class="tip" id="tip"></div></div>
+  <div id="tideWarn"></div>
+  <table class="ext" id="tideTable"></table>
+  <p class="note" id="tideNote"></p>
+</section>
+
+<section class="panel" style="margin-top:16px" aria-labelledby="h-cyc">
+  <h2 id="h-cyc" data-i18n="hCyc"></h2>
+  <p class="sub" data-i18n="subCyc"></p>
+  <div class="strip" id="strip"></div>
+</section>
+
+<footer data-i18n="footer"></footer>
+</div>
+
+<script>
+"use strict";
+/* ============ CIDADES ============ [país, cidade, lat, lon, fuso IANA, litoral] */
+const CITIES = [
+["Brasil","Joinville (SC)",-26.304,-48.846,"America/Sao_Paulo",1],
+["Brasil","Florianópolis (SC)",-27.595,-48.548,"America/Sao_Paulo",1],
+["Brasil","São Francisco do Sul (SC)",-26.243,-48.638,"America/Sao_Paulo",1],
+["Brasil","Itajaí (SC)",-26.908,-48.662,"America/Sao_Paulo",1],
+["Brasil","Balneário Camboriú (SC)",-26.991,-48.635,"America/Sao_Paulo",1],
+["Brasil","Itapoá (SC)",-26.117,-48.617,"America/Sao_Paulo",1],
+["Brasil","Penha (SC)",-26.770,-48.646,"America/Sao_Paulo",1],
+["Brasil","Bombinhas (SC)",-27.138,-48.516,"America/Sao_Paulo",1],
+["Brasil","Garopaba (SC)",-28.023,-48.613,"America/Sao_Paulo",1],
+["Brasil","Imbituba (SC)",-28.240,-48.670,"America/Sao_Paulo",1],
+["Brasil","Laguna (SC)",-28.482,-48.781,"America/Sao_Paulo",1],
+["Brasil","Blumenau (SC)",-26.919,-49.066,"America/Sao_Paulo",0],
+["Brasil","Chapecó (SC)",-27.096,-52.618,"America/Sao_Paulo",0],
+["Brasil","Curitiba (PR)",-25.429,-49.271,"America/Sao_Paulo",0],
+["Brasil","Paranaguá (PR)",-25.520,-48.509,"America/Sao_Paulo",1],
+["Brasil","Londrina (PR)",-23.310,-51.163,"America/Sao_Paulo",0],
+["Brasil","Porto Alegre (RS)",-30.035,-51.218,"America/Sao_Paulo",0],
+["Brasil","Rio Grande (RS)",-32.035,-52.099,"America/Sao_Paulo",1],
+["Brasil","São Paulo (SP)",-23.551,-46.633,"America/Sao_Paulo",0],
+["Brasil","Santos (SP)",-23.961,-46.333,"America/Sao_Paulo",1],
+["Brasil","Campinas (SP)",-22.906,-47.061,"America/Sao_Paulo",0],
+["Brasil","Rio de Janeiro (RJ)",-22.907,-43.173,"America/Sao_Paulo",1],
+["Brasil","Belo Horizonte (MG)",-19.917,-43.935,"America/Sao_Paulo",0],
+["Brasil","Vitória (ES)",-20.315,-40.312,"America/Sao_Paulo",1],
+["Brasil","Salvador (BA)",-12.978,-38.501,"America/Bahia",1],
+["Brasil","Aracaju (SE)",-10.947,-37.073,"America/Maceio",1],
+["Brasil","Maceió (AL)",-9.665,-35.735,"America/Maceio",1],
+["Brasil","Recife (PE)",-8.054,-34.881,"America/Recife",1],
+["Brasil","Fernando de Noronha (PE)",-3.854,-32.424,"America/Noronha",1],
+["Brasil","João Pessoa (PB)",-7.119,-34.845,"America/Fortaleza",1],
+["Brasil","Natal (RN)",-5.795,-35.209,"America/Fortaleza",1],
+["Brasil","Fortaleza (CE)",-3.732,-38.527,"America/Fortaleza",1],
+["Brasil","Teresina (PI)",-5.092,-42.804,"America/Fortaleza",0],
+["Brasil","São Luís (MA)",-2.530,-44.303,"America/Fortaleza",1],
+["Brasil","Belém (PA)",-1.456,-48.490,"America/Belem",1],
+["Brasil","Macapá (AP) · Linha do Equador",0.035,-51.070,"America/Belem",1],
+["Brasil","Manaus (AM)",-3.119,-60.022,"America/Manaus",0],
+["Brasil","Boa Vista (RR)",2.820,-60.672,"America/Boa_Vista",0],
+["Brasil","Porto Velho (RO)",-8.762,-63.904,"America/Porto_Velho",0],
+["Brasil","Rio Branco (AC)",-9.975,-67.825,"America/Rio_Branco",0],
+["Brasil","Cuiabá (MT)",-15.601,-56.097,"America/Cuiaba",0],
+["Brasil","Campo Grande (MS)",-20.469,-54.620,"America/Campo_Grande",0],
+["Brasil","Goiânia (GO)",-16.686,-49.265,"America/Sao_Paulo",0],
+["Brasil","Brasília (DF)",-15.794,-47.882,"America/Sao_Paulo",0],
+["Brasil","Palmas (TO)",-10.184,-48.333,"America/Araguaina",0],
+["Estados Unidos","Fort Smith (AR)",35.386,-94.398,"America/Chicago",0],
+["Estados Unidos","Little Rock (AR)",34.746,-92.290,"America/Chicago",0],
+["Estados Unidos","Nova York (NY)",40.713,-74.006,"America/New_York",1],
+["Estados Unidos","Boston (MA)",42.360,-71.059,"America/New_York",1],
+["Estados Unidos","Miami (FL)",25.762,-80.192,"America/New_York",1],
+["Estados Unidos","Orlando (FL)",28.538,-81.379,"America/New_York",0],
+["Estados Unidos","Chicago (IL)",41.878,-87.630,"America/Chicago",0],
+["Estados Unidos","Houston (TX)",29.760,-95.370,"America/Chicago",1],
+["Estados Unidos","Dallas (TX)",32.777,-96.797,"America/Chicago",0],
+["Estados Unidos","Denver (CO)",39.739,-104.990,"America/Denver",0],
+["Estados Unidos","Los Angeles (CA)",34.052,-118.244,"America/Los_Angeles",1],
+["Estados Unidos","San Francisco (CA)",37.775,-122.419,"America/Los_Angeles",1],
+["Estados Unidos","Seattle (WA)",47.606,-122.332,"America/Los_Angeles",1],
+["Estados Unidos","Anchorage (AK)",61.218,-149.900,"America/Anchorage",1],
+["Estados Unidos","Honolulu (HI)",21.307,-157.858,"Pacific/Honolulu",1],
+["Canadá","Toronto",43.653,-79.383,"America/Toronto",0],
+["Canadá","Montreal",45.502,-73.567,"America/Toronto",0],
+["Canadá","Vancouver",49.283,-123.121,"America/Vancouver",1],
+["Canadá","Halifax",44.649,-63.575,"America/Halifax",1],
+["México","Cidade do México",19.433,-99.133,"America/Mexico_City",0],
+["México","Cancún",21.161,-86.851,"America/Cancun",1],
+["Cuba","Havana",23.113,-82.366,"America/Havana",1],
+["Panamá","Cidade do Panamá",8.983,-79.517,"America/Panama",1],
+["Colômbia","Bogotá",4.711,-74.072,"America/Bogota",0],
+["Colômbia","Cartagena",10.391,-75.479,"America/Bogota",1],
+["Venezuela","Caracas",10.480,-66.904,"America/Caracas",0],
+["Equador","Quito",-0.180,-78.467,"America/Guayaquil",0],
+["Equador","Guayaquil",-2.170,-79.922,"America/Guayaquil",1],
+["Peru","Lima",-12.046,-77.043,"America/Lima",1],
+["Bolívia","La Paz",-16.500,-68.150,"America/La_Paz",0],
+["Chile","Santiago",-33.449,-70.669,"America/Santiago",0],
+["Chile","Valparaíso",-33.047,-71.612,"America/Santiago",1],
+["Chile","Punta Arenas",-53.163,-70.917,"America/Punta_Arenas",1],
+["Argentina","Buenos Aires",-34.604,-58.382,"America/Argentina/Buenos_Aires",1],
+["Argentina","Córdoba",-31.420,-64.189,"America/Argentina/Cordoba",0],
+["Argentina","Ushuaia",-54.802,-68.303,"America/Argentina/Ushuaia",1],
+["Uruguai","Montevidéu",-34.901,-56.165,"America/Montevideo",1],
+["Paraguai","Assunção",-25.264,-57.576,"America/Asuncion",0],
+["Portugal","Lisboa",38.722,-9.139,"Europe/Lisbon",1],
+["Portugal","Porto",41.158,-8.629,"Europe/Lisbon",1],
+["Portugal","Funchal (Madeira)",32.650,-16.908,"Atlantic/Madeira",1],
+["Portugal","Ponta Delgada (Açores)",37.741,-25.676,"Atlantic/Azores",1],
+["Espanha","Madri",40.417,-3.704,"Europe/Madrid",0],
+["Espanha","Barcelona",41.385,2.173,"Europe/Madrid",1],
+["França","Paris",48.857,2.352,"Europe/Paris",0],
+["França","Saint-Malo",48.649,-2.026,"Europe/Paris",1],
+["Reino Unido","Londres",51.507,-0.128,"Europe/London",1],
+["Irlanda","Dublin",53.350,-6.260,"Europe/Dublin",1],
+["Itália","Roma",41.903,12.496,"Europe/Rome",0],
+["Itália","Veneza",45.441,12.316,"Europe/Rome",1],
+["Alemanha","Berlim",52.520,13.405,"Europe/Berlin",0],
+["Países Baixos","Amsterdã",52.368,4.904,"Europe/Amsterdam",1],
+["Noruega","Oslo",59.913,10.752,"Europe/Oslo",1],
+["Noruega","Tromsø",69.649,18.956,"Europe/Oslo",1],
+["Islândia","Reykjavík",64.147,-21.942,"Atlantic/Reykjavik",1],
+["Grécia","Atenas",37.984,23.728,"Europe/Athens",1],
+["Rússia","Moscou",55.756,37.617,"Europe/Moscow",0],
+["Turquia","Istambul",41.008,28.978,"Europe/Istanbul",1],
+["Egito","Cairo",30.044,31.236,"Africa/Cairo",0],
+["Marrocos","Casablanca",33.573,-7.590,"Africa/Casablanca",1],
+["Nigéria","Lagos",6.524,3.379,"Africa/Lagos",1],
+["Quênia","Nairóbi",-1.292,36.822,"Africa/Nairobi",0],
+["Angola","Luanda",-8.839,13.289,"Africa/Luanda",1],
+["Moçambique","Maputo",-25.969,32.573,"Africa/Maputo",1],
+["Cabo Verde","Praia",14.933,-23.513,"Atlantic/Cape_Verde",1],
+["São Tomé e Príncipe","São Tomé",0.336,6.727,"Africa/Sao_Tome",1],
+["África do Sul","Cidade do Cabo",-33.925,18.424,"Africa/Johannesburg",1],
+["África do Sul","Joanesburgo",-26.204,28.047,"Africa/Johannesburg",0],
+["Japão","Tóquio",35.676,139.650,"Asia/Tokyo",1],
+["China","Pequim",39.904,116.407,"Asia/Shanghai",0],
+["China","Xangai",31.230,121.474,"Asia/Shanghai",1],
+["China","Macau",22.199,113.544,"Asia/Macau",1],
+["Coreia do Sul","Seul",37.566,126.978,"Asia/Seoul",0],
+["Índia","Mumbai",19.076,72.878,"Asia/Kolkata",1],
+["Índia","Nova Délhi",28.614,77.209,"Asia/Kolkata",0],
+["Singapura","Singapura",1.352,103.820,"Asia/Singapore",1],
+["Indonésia","Jacarta",-6.209,106.846,"Asia/Jakarta",1],
+["Timor-Leste","Díli",-8.556,125.560,"Asia/Dili",1],
+["Emirados Árabes","Dubai",25.205,55.271,"Asia/Dubai",1],
+["Israel","Jerusalém",31.769,35.216,"Asia/Jerusalem",0],
+["Austrália","Sydney",-33.869,151.209,"Australia/Sydney",1],
+["Austrália","Perth",-31.950,115.861,"Australia/Perth",1],
+["Austrália","Darwin",-12.463,130.842,"Australia/Darwin",1],
+["Nova Zelândia","Auckland",-36.848,174.763,"Pacific/Auckland",1],
+["Groenlândia","Nuuk",64.181,-51.694,"America/Nuuk",1],
+["Antártida","Base McMurdo",-77.846,166.676,"Antarctica/McMurdo",1]
+].map(c=>({country:c[0],name:c[1],lat:c[2],lon:c[3],tz:c[4],coast:!!c[5]}));
+const COUNTRIES=[...new Set(CITIES.map(c=>c.country))].sort((a,b)=>a==="Brasil"?-1:b==="Brasil"?1:a.localeCompare(b,"pt"));
+const findCity=(name)=>CITIES.find(c=>c.name.startsWith(name));
+
+/* ============ FUSO HORÁRIO ============ */
+const tzFmtCache={};
+function tzOffsetMin(ms,tz){ // minutos a somar ao UTC para obter hora local
+  try{
+    let f=tzFmtCache[tz];
+    if(!f){f=tzFmtCache[tz]=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});}
+    const p={};for(const x of f.formatToParts(new Date(ms)))p[x.type]=x.value;
+    const asUTC=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second);
+    return Math.round((asUTC-Math.floor(ms/1000)*1000)/60000);
+  }catch(e){return null;}
+}
+function locOffset(loc,ms){
+  if(loc.fixedOff!=null)return loc.fixedOff;
+  const o=tzOffsetMin(ms,loc.tz);
+  return o==null?Math.round(loc.lon/15)*60:o;
+}
+function wallToUTC(loc,y,mo,d,minutes){ // mo 1-12
+  const w=Date.UTC(y,mo-1,d,0,minutes);
+  let g=w-locOffset(loc,w)*60000;
+  g=w-locOffset(loc,g)*60000;
+  return g;
+}
+function utcToWall(loc,ms){const off=locOffset(loc,ms);const t=new Date(ms+off*60000);
+  return {y:t.getUTCFullYear(),mo:t.getUTCMonth()+1,d:t.getUTCDate(),h:t.getUTCHours(),mi:t.getUTCMinutes(),off};}
+const pad=n=>String(n).padStart(2,"0");
+function hhmm(loc,ms){const w=utcToWall(loc,ms);return pad(w.h)+":"+pad(w.mi);}
+function ddmm(loc,ms){const w=utcToWall(loc,ms);return pad(w.d)+"/"+pad(w.mo);}
+function offLabel(off){const s=off<0?"−":"+";const a=Math.abs(off);return "UTC"+s+Math.floor(a/60)+(a%60?":"+pad(a%60):"");}
+
+/* ============ ASTRONOMIA (Meeus simplificado) ============ */
+const RAD=Math.PI/180, DEG=180/Math.PI;
+const sin=x=>Math.sin(x*RAD), cos=x=>Math.cos(x*RAD), tan=x=>Math.tan(x*RAD);
+const clamp=(x,a=-1,b=1)=>Math.max(a,Math.min(b,x));
+const asin=x=>Math.asin(clamp(x))*DEG, acos=x=>Math.acos(clamp(x))*DEG, atan2=(y,x)=>Math.atan2(y,x)*DEG;
+const n360=x=>((x%360)+360)%360, n180=x=>{x=n360(x);return x>180?x-360:x;};
+const toJD=ms=>ms/86400000+2440587.5;
+
+function sunEcl(T){
+  const L0=280.46646+36000.76983*T+0.0003032*T*T;
+  const M=357.52911+35999.05029*T-0.0001537*T*T;
+  const e=0.016708634-0.000042037*T;
+  const C=(1.914602-0.004817*T)*sin(M)+(0.019993-0.000101*T)*sin(2*M)+0.000289*sin(3*M);
+  const v=M+C, R=1.000001018*(1-e*e)/(1+e*cos(v));
+  const om=125.04-1934.136*T;
+  return {lam:n360(L0+C-0.00569-0.00478*sin(om)),beta:0,dist:R*149597870.7};
+}
+// [D, M, M', F, Σl (1e-6 °), Σr (m)]
+const LR=[[0,0,1,0,6288774,-20905355],[2,0,-1,0,1274027,-3699111],[2,0,0,0,658314,-2955968],[0,0,2,0,213618,-569925],[0,1,0,0,-185116,48888],[0,0,0,2,-114332,-3149],[2,0,-2,0,58793,246158],[2,-1,-1,0,57066,-152138],[2,0,1,0,53322,-170733],[2,-1,0,0,45758,-204586],[0,1,-1,0,-40923,-129620],[1,0,0,0,-34720,108743],[0,1,1,0,-30383,104755],[2,0,0,-2,15327,10321],[0,0,1,2,-12528,0],[0,0,1,-2,10980,79661],[4,0,-1,0,10675,-34782],[0,0,3,0,10034,-23210],[4,0,-2,0,8548,-21636],[2,1,-1,0,-7888,24208],[2,1,0,0,-6766,30824],[1,0,-1,0,-5163,-8379],[1,1,0,0,4987,-16675],[2,-1,1,0,4036,-12831],[2,0,2,0,3994,-10445],[4,0,0,0,3861,-11650],[2,0,-3,0,3665,14403],[0,1,-2,0,-2689,-7003],[2,0,-1,2,-2602,0],[2,-1,-2,0,2390,10056],[1,0,1,0,-2348,6322],[2,-2,0,0,2236,-9884],[0,1,2,0,-2120,5751],[0,2,0,0,-2069,0],[2,-2,-1,0,2048,-4950],[2,0,1,-2,-1773,4130],[2,0,0,2,-1595,0],[4,-1,-1,0,1215,-3958],[0,0,2,2,-1110,0],[3,0,-1,0,-892,3258],[2,1,1,0,-810,2616],[4,-1,-2,0,759,-1897],[0,2,-1,0,-713,-2117],[2,2,-1,0,-700,2354]];
+const BT=[[0,0,0,1,5128122],[0,0,1,1,280602],[0,0,1,-1,277693],[2,0,0,-1,173237],[2,0,-1,1,55413],[2,0,-1,-1,46271],[2,0,0,1,32573],[0,0,2,1,17198],[2,0,1,-1,9266],[0,0,2,-1,8822],[2,-1,0,-1,8216],[2,0,-2,-1,4324],[2,0,1,1,4200],[2,1,0,-1,-3359],[2,-1,-1,1,2463],[2,-1,0,1,2211],[2,-1,-1,-1,2065],[0,1,-1,-1,-1870],[4,0,-1,-1,1828],[0,1,0,1,-1794],[0,0,0,3,-1749],[0,1,-1,1,-1565],[1,0,0,1,-1491],[0,1,1,1,-1475],[0,1,1,-1,-1410],[0,1,0,-1,-1344],[1,0,0,-1,-1335],[0,0,3,1,1107],[4,0,0,-1,1021],[4,0,-1,1,833]];
+function moonEcl(T){
+  const Lp=n360(218.3164477+481267.88123421*T-0.0015786*T*T);
+  const D=n360(297.8501921+445267.1114034*T-0.0018819*T*T);
+  const M=n360(357.5291092+35999.0502909*T-0.0001536*T*T);
+  const Mp=n360(134.9633964+477198.8675055*T+0.0087414*T*T);
+  const F=n360(93.2720950+483202.0175233*T-0.0036539*T*T);
+  const E=1-0.002516*T-0.0000074*T*T;
+  const A1=119.75+131.849*T, A2=53.09+479264.290*T, A3=313.45+481266.484*T;
+  let sl=0,sr=0,sb=0;
+  for(const t of LR){const a=t[0]*D+t[1]*M+t[2]*Mp+t[3]*F;const ef=t[1]===0?1:(Math.abs(t[1])===1?E:E*E);sl+=t[4]*ef*sin(a);sr+=t[5]*ef*cos(a);}
+  for(const t of BT){const a=t[0]*D+t[1]*M+t[2]*Mp+t[3]*F;const ef=t[1]===0?1:(Math.abs(t[1])===1?E:E*E);sb+=t[4]*ef*sin(a);}
+  sl+=3958*sin(A1)+1962*sin(Lp-F)+318*sin(A2);
+  sb+=-2235*sin(Lp)+382*sin(A3)+175*sin(A1-F)+175*sin(A1+F)+127*sin(Lp-Mp)-115*sin(Lp+Mp);
+  const om=125.04452-1934.136261*T;
+  return {lam:n360(Lp+sl/1e6-0.00478*sin(om)),beta:sb/1e6,dist:385000.56+sr/1000};
+}
+function eclToEq(lam,beta,T){
+  const om=125.04-1934.136*T, eps=23.439291-0.0130042*T+0.00256*cos(om);
+  return {ra:n360(atan2(sin(lam)*cos(eps)-tan(beta)*sin(eps),cos(lam))),dec:asin(sin(beta)*cos(eps)+cos(beta)*sin(eps)*sin(lam))};
+}
+function gmst(JD){const T=(JD-2451545)/36525;return n360(280.46061837+360.98564736629*(JD-2451545)+0.000387933*T*T-T*T*T/38710000);}
+function horiz(ra,dec,lat,lst){
+  const H=n180(lst-ra);
+  const alt=asin(sin(lat)*sin(dec)+cos(lat)*cos(dec)*cos(H));
+  const az=n360(atan2(-cos(dec)*sin(H),sin(dec)*cos(lat)-cos(dec)*cos(H)*sin(lat)));
+  return {H,alt,az};
+}
+function bodies(ms){const JD=toJD(ms),T=(JD-2451545)/36525;const se=sunEcl(T),me=moonEcl(T);
+  return {JD,T,se,me,s:eclToEq(se.lam,0,T),m:eclToEq(me.lam,me.beta,T)};}
+const elongAt=ms=>{const T=(toJD(ms)-2451545)/36525;return n360(moonEcl(T).lam-sunEcl(T).lam);};
+function refraction(h){return h<-1.5?0:1.02/Math.tan((h+10.3/(h+5.11))*RAD)/60;}
+
+function compute(ms,lat,lon){
+  lat=clamp(lat,-89.95,89.95);
+  const b=bodies(ms), lst=n360(gmst(b.JD)+lon);
+  const sh=horiz(b.s.ra,b.s.dec,lat,lst), mh=horiz(b.m.ra,b.m.dec,lat,lst);
+  const psi=acos(sin(b.s.dec)*sin(b.m.dec)+cos(b.s.dec)*cos(b.m.dec)*cos(b.s.ra-b.m.ra));
+  const i=atan2(b.se.dist*sin(psi),b.me.dist-b.se.dist*cos(psi));
+  const k=(1+cos(i))/2;
+  const dra=b.s.ra-b.m.ra;
+  const chi=n360(atan2(cos(b.s.dec)*sin(dra),sin(b.s.dec)*cos(b.m.dec)-cos(b.s.dec)*sin(b.m.dec)*cos(dra)));
+  const q=atan2(sin(mh.H),tan(lat)*cos(b.m.dec)-sin(b.m.dec)*cos(mh.H));
+  const par=asin(6378.14/b.me.dist);
+  const mAltTopoGeo=mh.alt-par*cos(mh.alt);
+  const mAlt=mAltTopoGeo+refraction(mAltTopoGeo);
+  const sAlt=sh.alt+refraction(sh.alt);
+  const elong=n360(b.me.lam-b.se.lam);
+  return {ms,lat,lon,k,chi,q,Z:n360(chi-q),mAlt,mAltGeo:mh.alt,mAz:mh.az,mH:mh.H,mDec:b.m.dec,sAlt,sAltGeo:sh.alt,sAz:sh.az,sH:sh.H,
+    elong,waxing:elong<180,mDist:b.me.dist,sDist:b.se.dist};
+}
+function nextPhase(ms,target){
+  const f=t=>n180(elongAt(t)-target);
+  let t0=ms,f0=f(t0);const step=86400000;
+  for(let n=0;n<45;n++){const t1=t0+step,f1=f(t1);
+    if(f0<0&&f1>=0){let a=t0,b=t1;for(let j=0;j<32;j++){const c=(a+b)/2;if(f(c)<0)a=c;else b=c;}return b;}
+    t0=t1;f0=f1;}
+  return null;
+}
+function prevNewMoon(ms){let t=nextPhase(ms-32*86400000,0);let n;while((n=nextPhase(t+3600000,0))&&n<=ms)t=n;return t;}
+
+
+/* ============ IDIOMA / LANGUAGE / IDIOMA ============ */
+let LANG=(()=>{try{const v=localStorage.getItem("lua-lang2");return ["en","es","pt"].includes(v)?v:"en";}catch(e){return "en";}})();
+const T={
+en:{
+ srcOfficial:"Official source: Brazilian Navy tide tables (CHM/DHN) · reference port: <b>{p}</b>", yAxisNR:"meters above chart datum (NR), as in the official tide table", meanLvl:"mean level", refPort:"{c} uses the official tide of the nearest port: {p}.", refJoinville:" Inside Babitonga Bay the tide arrives somewhat later than at the port.",
+ noteTideOfficial:"Harmonic prediction fitted to the Brazilian Navy (CHM/DHN) tide tables for the 4 official ports of Santa Catarina (São Francisco do Sul, Itajaí, Florianópolis and Imbituba). Compared with the December 2026 table, the typical difference is 5–10 minutes and 1–5 cm (other months may differ a bit more); wind and storm surges can change the real sea level by tens of centimeters. Not for navigation.",
+ noteTideTheo:"Theoretical model (Moon + Sun): it shows the rhythm of the tides, not a port's exact height. Official tide data is built in only for Santa Catarina ports. Not for navigation; check the official tide table.",
+ eyebrow:"Simulator · Sun, Earth and Moon", title:"Moon phases from anywhere on Earth",
+ intro:"Choose a place, date and time to see the Moon's phase, its position in the sky, eclipses and the day's tide.",
+ lblCountry:"Country", lblCity:"City", lblSearch:"Search city", phSearch:"e.g. Lisbon, Tokyo…", lblLat:"Latitude", lblLon:"Longitude",
+ lblDate:"Date", lblTime:"Local time", btnNow:"Now", play:"▶ Play", pause:"❚❚ Pause", speedAria:"Speed", perSec:"/s", minU:"min", hourU:"h", dayU:"day",
+ customLoc:"Custom location", customOpt:"Custom location",
+ h3d:"3D viewer: Sun, Earth and Moon", sub3d:"Drag to rotate, scroll to zoom. Pick a country or the Sun to change the point of view.",
+ camSpace:"🚀 Space", camSun:"☀️ Sun view", flip:"🔄 Flip", zFar:"🌍 Far", zNear:"🌙 Close", loading:"Loading 3D…",
+ lblOrbit:"Move the Moon along its orbit", lblShort:"Go to", k3cres:"Crescent", k3full:"Full", k3wan:"Waning",
+ lblRun:"Time", run:"▶ Run", stop:"❚❚ Stop", lblB:"Country B (compare)", lblScale:"Scale", realOff:"📏 True scale: off", realOn:"📏 True scale: on",
+ lblEcl:"Eclipses", nextSolar:"☀️ Next solar", nextLunar:"🌕 Next lunar", shadowsOn:"🌗 Umbra & penumbra", searching:"Searching…", noEcl:"No eclipse found in the next 3 years.",
+ note3d:"Country A is the city chosen at the top. The arrow shows the local “up”. Dark cones: Earth's umbra (inner) and penumbra (outer). Outside true scale, the Moon and Sun are drawn bigger and closer.",
+ hYou:"How you see the Moon", zen:"↑ overhead", hor:"horizon ↓", illum:"{p}% illuminated", growing:"waxing", shrinking:"waning",
+ fAlt:"Altitude", fRise:"Rises / sets", fAge:"Day of cycle", altUp:"{a}° · {d}", altDown:"below horizon ({a}°)", ageV:"{d} of 29.5",
+ nextH:"Next phases", nNew:"New", nFq:"First qtr", nFull:"Full", nLq:"Last qtr",
+ hSky:"Your sky now", subSky:"Looking toward the Moon; the top is overhead. Moon and Sun drawn larger than real.",
+ skyUp:"The Moon is <b>{a}°</b> high, toward the <b>{d}</b>.", skyDown:"The Moon is below the horizon.",
+ moonBelow:"Moon below the horizon ({a}°)", sun:"Sun", facing:"facing {d}",
+ hTide:"Today's tide", lblA:"Range (m)", lblLag:"Port delay (h)", tideSub:"{loc} · {date} · local time",
+ spring:"Spring tide (new or full moon)", neap:"Neap tide (quarter moon)", mid:"Intermediate tide",
+ range:"Range today: <b>{r} m</b>", yAxis:"meters, relative to mean level", now:"now", level:"level",
+ thEv:"Event", thTime:"Time", thLvl:"Level", hi:"▲ High tide", lo:"▼ Low tide",
+ inland:"{c} is not on the coast: the chart shows the theoretical tide for this point.",
+ noteTide:"Theoretical model (Moon + Sun): it shows the rhythm of the tides, not a port's exact height. Not for navigation; check the official tide table.",
+ tideAria:"Chart of today's tide",
+ hCyc:"Lunar cycle", subCyc:"From one new moon to the next, here and in the opposite hemisphere. Click a day to jump to it.", oppRow:"Opposite hemisphere",
+ footer:"Computed in the browser with simplified algorithms by Jean Meeus (<i>Astronomical Algorithms</i>). Eclipse times are approximate (a few minutes).",
+ hN:"Northern Hemisphere", hS:"Southern Hemisphere", hEq:"Equator",
+ ph:["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"],
+ dirs:["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"], card8:["N","NE","E","SE","S","SW","W","NW"],
+ dirWord:["north","northeast","east","southeast","south","southwest","west","northwest"], latN:"N", latS:"S", lonE:"E", lonW:"W", poleN:"N", poleS:"S",
+ l_sun:"☀️ Sun", l_earth:"🌍 Earth", l_moon:"🌙 Moon", l_light:"sunlight ➜", l_mray:"☀️",
+ hud:"<b>{date} · {time}</b> · {city}<br>{phase} · {p}%", k3day:"day {d} of 29.5", belowHor:"Moon below the horizon",
+ flipOpp:"<span class=\"spin\">🙃</span> {A} and {B} are in opposite hemispheres: <b>each is upside down relative to the other</b>.",
+ flipSame:"{A} and {B} are in the same hemisphere.",
+ yourLoc:"Your location", atYourLoc:"at your location",
+ eLunar:{total:"Total lunar eclipse",partial:"Partial lunar eclipse",penumbral:"Penumbral lunar eclipse"},
+ eSolar:{total:"Total solar eclipse",annular:"Annular solar eclipse",partial:"Partial solar eclipse"},
+ eSeen:"visible from {c}", eSeenSun:"visible from {c}: {p}% of the Sun covered", eNotSeen:"not visible from {c}",
+},
+es:{
+ srcOfficial:"Fuente oficial: tablas de mareas de la Marina de Brasil (CHM/DHN) · puerto de referencia: <b>{p}</b>", yAxisNR:"metros sobre el nivel de reducción (NR), como en la tabla oficial", meanLvl:"nivel medio", refPort:"{c} usa la marea oficial del puerto más cercano: {p}.", refJoinville:" Dentro de la Bahía de Babitonga la marea llega algo más tarde que al puerto.",
+ noteTideOfficial:"Previsión armónica ajustada a las tablas de mareas de la Marina de Brasil (CHM/DHN) para los 4 puertos oficiales de Santa Catarina (São Francisco do Sul, Itajaí, Florianópolis e Imbituba). Frente a la tabla de diciembre de 2026, la diferencia típica es de 5–10 minutos y 1–5 cm (otros meses pueden diferir algo más); el viento y las mareas meteorológicas pueden cambiar el nivel real en decenas de centímetros. No usar para navegación.",
+ noteTideTheo:"Modelo teórico (Luna + Sol): muestra el ritmo de las mareas, no la altura exacta de un puerto. Los datos oficiales están incluidos solo para los puertos de Santa Catarina. No usar para navegación; consulta la tabla de mareas oficial.",
+ eyebrow:"Simulador · Sol, Tierra y Luna", title:"Fases de la Luna desde cualquier lugar de la Tierra",
+ intro:"Elige un lugar, fecha y hora para ver la fase de la Luna, su posición en el cielo, los eclipses y la marea del día.",
+ lblCountry:"País", lblCity:"Ciudad", lblSearch:"Buscar ciudad", phSearch:"Ej.: Lisboa, Tokio…", lblLat:"Latitud", lblLon:"Longitud",
+ lblDate:"Fecha", lblTime:"Hora local", btnNow:"Ahora", play:"▶ Animar", pause:"❚❚ Pausa", speedAria:"Velocidad", perSec:"/s", minU:"min", hourU:"h", dayU:"día",
+ customLoc:"Lugar personalizado", customOpt:"Lugar personalizado",
+ h3d:"Visor 3D: Sol, Tierra y Luna", sub3d:"Arrastra para girar y usa la rueda para acercar. Elige un país o el Sol para cambiar el punto de vista.",
+ camSpace:"🚀 Espacio", camSun:"☀️ Vista del Sol", flip:"🔄 Girar", zFar:"🌍 Lejos", zNear:"🌙 Cerca", loading:"Cargando el 3D…",
+ lblOrbit:"Mover la Luna en su órbita", lblShort:"Ir a", k3cres:"Creciente", k3full:"Llena", k3wan:"Menguante",
+ lblRun:"Tiempo", run:"▶ Avanzar", stop:"❚❚ Parar", lblB:"País B (comparar)", lblScale:"Escala", realOff:"📏 Escala real: no", realOn:"📏 Escala real: sí",
+ lblEcl:"Eclipses", nextSolar:"☀️ Próximo solar", nextLunar:"🌕 Próximo lunar", shadowsOn:"🌗 Umbra y penumbra", searching:"Buscando…", noEcl:"No se encontró ningún eclipse en los próximos 3 años.",
+ note3d:"El país A es la ciudad elegida arriba. La flecha indica el “arriba” de cada lugar. Conos oscuros: umbra (interior) y penumbra (exterior) de la Tierra. Fuera de la escala real, la Luna y el Sol se dibujan más grandes y cerca.",
+ hYou:"Cómo ves la Luna", zen:"↑ sobre la cabeza", hor:"horizonte ↓", illum:"{p}% iluminada", growing:"creciendo", shrinking:"menguando",
+ fAlt:"Altura", fRise:"Sale / se pone", fAge:"Día del ciclo", altUp:"{a}° · {d}", altDown:"bajo el horizonte ({a}°)", ageV:"{d} de 29,5",
+ nextH:"Próximas fases", nNew:"Nueva", nFq:"C. creciente", nFull:"Llena", nLq:"C. menguante",
+ hSky:"Tu cielo ahora", subSky:"Mirando hacia la Luna; arriba es el punto sobre tu cabeza. Luna y Sol más grandes que en la realidad.",
+ skyUp:"La Luna está a <b>{a}°</b> de altura, hacia el <b>{d}</b>.", skyDown:"La Luna está bajo el horizonte.",
+ moonBelow:"Luna bajo el horizonte ({a}°)", sun:"Sol", facing:"mirando al {d}",
+ hTide:"Marea del día", lblA:"Amplitud (m)", lblLag:"Retraso del puerto (h)", tideSub:"{loc} · {date} · hora local",
+ spring:"Marea viva (luna nueva o llena)", neap:"Marea muerta (cuarto)", mid:"Marea intermedia",
+ range:"Variación del día: <b>{r} m</b>", yAxis:"metros, respecto al nivel medio", now:"ahora", level:"nivel",
+ thEv:"Evento", thTime:"Hora", thLvl:"Nivel", hi:"▲ Pleamar", lo:"▼ Bajamar",
+ inland:"{c} no está en la costa: el gráfico muestra la marea teórica de este punto.",
+ noteTide:"Modelo teórico (Luna + Sol): muestra el ritmo de las mareas, no la altura exacta de un puerto. No usar para navegación; consulta la tabla de mareas oficial.",
+ tideAria:"Gráfico de la marea del día",
+ hCyc:"Ciclo lunar", subCyc:"De una luna nueva a la siguiente, aquí y en el hemisferio opuesto. Haz clic en un día para ir a él.", oppRow:"Hemisferio opuesto",
+ footer:"Cálculos en el navegador con algoritmos simplificados de Jean Meeus (<i>Astronomical Algorithms</i>). Las horas de los eclipses son aproximadas (unos minutos).",
+ hN:"Hemisferio Norte", hS:"Hemisferio Sur", hEq:"Línea del Ecuador",
+ ph:["Luna Nueva","Luna Creciente","Cuarto Creciente","Gibosa Creciente","Luna Llena","Gibosa Menguante","Cuarto Menguante","Luna Menguante"],
+ dirs:["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"], card8:["N","NE","E","SE","S","SO","O","NO"],
+ dirWord:["norte","noreste","este","sureste","sur","suroeste","oeste","noroeste"], latN:"N", latS:"S", lonE:"E", lonW:"O", poleN:"N", poleS:"S",
+ l_sun:"☀️ Sol", l_earth:"🌍 Tierra", l_moon:"🌙 Luna", l_light:"luz del Sol ➜", l_mray:"☀️",
+ hud:"<b>{date} · {time}</b> · {city}<br>{phase} · {p}%", k3day:"día {d} de 29,5", belowHor:"Luna bajo el horizonte",
+ flipOpp:"<span class=\"spin\">🙃</span> {A} y {B} están en hemisferios opuestos: <b>uno está cabeza abajo respecto al otro</b>.",
+ flipSame:"{A} y {B} están en el mismo hemisferio.",
+ yourLoc:"Tu lugar", atYourLoc:"en tu lugar",
+ eLunar:{total:"Eclipse lunar total",partial:"Eclipse lunar parcial",penumbral:"Eclipse lunar penumbral"},
+ eSolar:{total:"Eclipse solar total",annular:"Eclipse solar anular",partial:"Eclipse solar parcial"},
+ eSeen:"visible en {c}", eSeenSun:"visible en {c}: {p}% del Sol cubierto", eNotSeen:"no visible en {c}",
+},
+pt:{
+ srcOfficial:"Fonte oficial: Tábuas das Marés da Marinha do Brasil (CHM/DHN) · porto de referência: <b>{p}</b>", yAxisNR:"metros acima do nível de redução (NR), como na tábua oficial", meanLvl:"nível médio", refPort:"{c} usa a maré oficial do porto mais próximo: {p}.", refJoinville:" No interior da Baía da Babitonga a maré chega um pouco mais tarde que no porto.",
+ noteTideOfficial:"Previsão harmônica ajustada às Tábuas das Marés da Marinha do Brasil (CHM/DHN) para os 4 portos oficiais de Santa Catarina (São Francisco do Sul, Itajaí, Florianópolis e Imbituba). Comparada com a tábua de dez/2026, a diferença típica é de 5–10 minutos e 1–5 cm (outros meses podem diferir um pouco mais); vento e ressacas podem mudar o nível real em dezenas de centímetros. Não use para navegação.",
+ noteTideTheo:"Modelo teórico (Lua + Sol): mostra o ritmo das marés, não a altura exata de um porto. Os dados oficiais estão incluídos apenas para os portos de Santa Catarina. Não use para navegação; consulte a tábua de marés oficial.",
+ eyebrow:"Simulador · Sol, Terra e Lua", title:"Fases da Lua de qualquer lugar da Terra",
+ intro:"Escolha local, data e hora para ver a fase da Lua, sua posição no céu, os eclipses e a maré do dia.",
+ lblCountry:"País", lblCity:"Cidade", lblSearch:"Buscar cidade", phSearch:"Ex.: Lisboa, Tóquio…", lblLat:"Latitude", lblLon:"Longitude",
+ lblDate:"Data", lblTime:"Hora local", btnNow:"Agora", play:"▶ Animar", pause:"❚❚ Pausar", speedAria:"Velocidade", perSec:"/s", minU:"min", hourU:"h", dayU:"dia",
+ customLoc:"Local personalizado", customOpt:"Local personalizado",
+ h3d:"Visualizador 3D: Sol, Terra e Lua", sub3d:"Arraste para girar e use a rodinha para aproximar. Escolha um país ou o Sol para mudar o ponto de vista.",
+ camSpace:"🚀 Espaço", camSun:"☀️ Vista do Sol", flip:"🔄 Virar", zFar:"🌍 Longe", zNear:"🌙 Perto", loading:"Carregando o 3D…",
+ lblOrbit:"Mover a Lua na órbita", lblShort:"Ir para", k3cres:"Crescente", k3full:"Cheia", k3wan:"Minguante",
+ lblRun:"Tempo", run:"▶ Avançar", stop:"❚❚ Parar", lblB:"País B (comparar)", lblScale:"Escala", realOff:"📏 Escala real: não", realOn:"📏 Escala real: sim",
+ lblEcl:"Eclipses", nextSolar:"☀️ Próximo solar", nextLunar:"🌕 Próximo lunar", shadowsOn:"🌗 Umbra e penumbra", searching:"Procurando…", noEcl:"Nenhum eclipse encontrado nos próximos 3 anos.",
+ note3d:"O país A é a cidade escolhida no topo. A seta mostra o “para cima” de cada lugar. Cones escuros: umbra (interna) e penumbra (externa) da Terra. Fora da escala real, a Lua e o Sol aparecem maiores e mais perto.",
+ hYou:"Como você vê a Lua", zen:"↑ acima da cabeça", hor:"horizonte ↓", illum:"{p}% iluminada", growing:"crescendo", shrinking:"diminuindo",
+ fAlt:"Altura", fRise:"Nasce / se põe", fAge:"Dia do ciclo", altUp:"{a}° · {d}", altDown:"abaixo do horizonte ({a}°)", ageV:"{d} de 29,5",
+ nextH:"Próximas fases", nNew:"Nova", nFq:"Q. crescente", nFull:"Cheia", nLq:"Q. minguante",
+ hSky:"Seu céu agora", subSky:"Olhando na direção da Lua; o alto é o ponto acima da sua cabeça. Lua e Sol maiores que o real.",
+ skyUp:"A Lua está a <b>{a}°</b> de altura, na direção <b>{d}</b>.", skyDown:"A Lua está abaixo do horizonte.",
+ moonBelow:"Lua abaixo do horizonte ({a}°)", sun:"Sol", facing:"olhando para {d}",
+ hTide:"Maré do dia", lblA:"Amplitude (m)", lblLag:"Atraso do porto (h)", tideSub:"{loc} · {date} · hora local",
+ spring:"Maré viva (lua nova ou cheia)", neap:"Maré morta (quarto)", mid:"Maré intermediária",
+ range:"Variação no dia: <b>{r} m</b>", yAxis:"metros, em relação ao nível médio", now:"agora", level:"nível",
+ thEv:"Evento", thTime:"Hora", thLvl:"Nível", hi:"▲ Maré alta", lo:"▼ Maré baixa",
+ inland:"{c} não fica no litoral: o gráfico mostra a maré teórica para este ponto.",
+ noteTide:"Modelo teórico (Lua + Sol): mostra o ritmo das marés, não a altura exata de um porto. Não use para navegação; consulte a tábua de marés oficial.",
+ tideAria:"Gráfico da maré do dia",
+ hCyc:"Ciclo lunar", subCyc:"De uma lua nova à próxima, aqui e no hemisfério oposto. Clique em um dia para ir até ele.", oppRow:"Hemisfério oposto",
+ footer:"Cálculos feitos no navegador com algoritmos simplificados de Jean Meeus (<i>Astronomical Algorithms</i>). Os horários dos eclipses são aproximados (alguns minutos).",
+ hN:"Hemisfério Norte", hS:"Hemisfério Sul", hEq:"Linha do Equador",
+ ph:["Lua Nova","Lua Crescente","Quarto Crescente","Crescente Gibosa","Lua Cheia","Minguante Gibosa","Quarto Minguante","Lua Minguante"],
+ dirs:["N","NNE","NE","ENE","L","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"], card8:["N","NE","L","SE","S","SO","O","NO"],
+ dirWord:["Norte","Nordeste","Leste","Sudeste","Sul","Sudoeste","Oeste","Noroeste"], latN:"N", latS:"S", lonE:"L", lonW:"O", poleN:"N", poleS:"S",
+ l_sun:"☀️ Sol", l_earth:"🌍 Terra", l_moon:"🌙 Lua", l_light:"luz do Sol ➜", l_mray:"☀️",
+ hud:"<b>{date} · {time}</b> · {city}<br>{phase} · {p}%", k3day:"dia {d} de 29,5", belowHor:"Lua abaixo do horizonte",
+ flipOpp:"<span class=\"spin\">🙃</span> {A} e {B} estão em hemisférios opostos: <b>um fica de cabeça para baixo em relação ao outro</b>.",
+ flipSame:"{A} e {B} estão no mesmo hemisfério.",
+ yourLoc:"Seu local", atYourLoc:"no seu local",
+ eLunar:{total:"Eclipse lunar total",partial:"Eclipse lunar parcial",penumbral:"Eclipse lunar penumbral"},
+ eSolar:{total:"Eclipse solar total",annular:"Eclipse solar anular",partial:"Eclipse solar parcial"},
+ eSeen:"visível em {c}", eSeenSun:"visível em {c}: {p}% do Sol coberto", eNotSeen:"não visível em {c}",
+}};
+function t(k,p={}){const v=(T[LANG][k]!==undefined?T[LANG][k]:T.en[k]);if(v===undefined)return k;if(typeof v!=="string")return v;return v.replace(/\{(\w+)\}/g,(_,n)=>p[n]!==undefined?p[n]:"");}
+const LOCALE={en:"en-US",es:"es-ES",pt:"pt-BR"};
+
+const COUNTRY_EN={"Brasil":"Brazil","Estados Unidos":"United States","Canadá":"Canada","México":"Mexico","Panamá":"Panama","Colômbia":"Colombia","Equador":"Ecuador","Bolívia":"Bolivia","Uruguai":"Uruguay","Paraguai":"Paraguay","Espanha":"Spain","França":"France","Reino Unido":"United Kingdom","Irlanda":"Ireland","Itália":"Italy","Alemanha":"Germany","Países Baixos":"Netherlands","Noruega":"Norway","Islândia":"Iceland","Grécia":"Greece","Rússia":"Russia","Turquia":"Turkey","Egito":"Egypt","Marrocos":"Morocco","Nigéria":"Nigeria","Quênia":"Kenya","Moçambique":"Mozambique","Cabo Verde":"Cape Verde","São Tomé e Príncipe":"São Tomé and Príncipe","África do Sul":"South Africa","Japão":"Japan","Coreia do Sul":"South Korea","Índia":"India","Singapura":"Singapore","Indonésia":"Indonesia","Emirados Árabes":"United Arab Emirates","Austrália":"Australia","Nova Zelândia":"New Zealand","Groenlândia":"Greenland","Antártida":"Antarctica"};
+const COUNTRY_ES={"Colômbia":"Colombia","Equador":"Ecuador","Peru":"Perú","Bolívia":"Bolivia","Uruguai":"Uruguay","Paraguai":"Paraguay","Espanha":"España","França":"Francia","Itália":"Italia","Alemanha":"Alemania","Países Baixos":"Países Bajos","Noruega":"Noruega","Islândia":"Islandia","Grécia":"Grecia","Rússia":"Rusia","Turquia":"Turquía","Egito":"Egipto","Marrocos":"Marruecos","Nigéria":"Nigeria","Quênia":"Kenia","Moçambique":"Mozambique","São Tomé e Príncipe":"Santo Tomé y Príncipe","África do Sul":"Sudáfrica","Japão":"Japón","Coreia do Sul":"Corea del Sur","Índia":"India","Singapura":"Singapur","Indonésia":"Indonesia","Timor-Leste":"Timor Oriental","Emirados Árabes":"Emiratos Árabes Unidos","Austrália":"Australia","Nova Zelândia":"Nueva Zelanda","Groenlândia":"Groenlandia","Antártida":"Antártida"};
+const THE_EN=new Set(["United States","United Kingdom","Netherlands","United Arab Emirates"]);
+const CITY_EN={"Macapá (AP) · Linha do Equador":"Macapá (AP) · Equator","Nova York (NY)":"New York (NY)","Cidade do México":"Mexico City","Cidade do Panamá":"Panama City","Assunção":"Asunción","Montevidéu":"Montevideo","Lisboa":"Lisbon","Ponta Delgada (Açores)":"Ponta Delgada (Azores)","Madri":"Madrid","Londres":"London","Roma":"Rome","Veneza":"Venice","Berlim":"Berlin","Amsterdã":"Amsterdam","Atenas":"Athens","Moscou":"Moscow","Istambul":"Istanbul","Nairóbi":"Nairobi","Cidade do Cabo":"Cape Town","Joanesburgo":"Johannesburg","Tóquio":"Tokyo","Pequim":"Beijing","Xangai":"Shanghai","Seul":"Seoul","Nova Délhi":"New Delhi","Singapura":"Singapore","Jacarta":"Jakarta","Díli":"Dili","Jerusalém":"Jerusalem","Base McMurdo":"McMurdo Station"};
+const CITY_ES={"Macapá (AP) · Linha do Equador":"Macapá (AP) · Línea del Ecuador","Nova York (NY)":"Nueva York (NY)","Cidade do México":"Ciudad de México","Havana":"La Habana","Cidade do Panamá":"Ciudad de Panamá","Montevidéu":"Montevideo","Ponta Delgada (Açores)":"Ponta Delgada (Azores)","Madri":"Madrid","Veneza":"Venecia","Berlim":"Berlín","Amsterdã":"Ámsterdam","Atenas":"Atenas","Moscou":"Moscú","Istambul":"Estambul","Cairo":"El Cairo","Nairóbi":"Nairobi","Cidade do Cabo":"Ciudad del Cabo","Joanesburgo":"Johannesburgo","Tóquio":"Tokio","Pequim":"Pekín","Xangai":"Shanghái","Seul":"Seúl","Nova Délhi":"Nueva Delhi","Singapura":"Singapur","Jacarta":"Yakarta","Díli":"Dili","Jerusalém":"Jerusalén","Dubai":"Dubái","Dublin":"Dublín","Reykjavík":"Reikiavik","Sydney":"Sídney","Base McMurdo":"Base McMurdo","São Paulo (SP)":"São Paulo (SP)"};
+const cName=c=>LANG==="en"?(COUNTRY_EN[c]||c):LANG==="es"?(COUNTRY_ES[c]||c):c;
+const ciName=n=>LANG==="en"?(CITY_EN[n]||n):LANG==="es"?(CITY_ES[n]||n):n;
+const locName=l=>l.country?ciName(l.name):l.name;
+const locLabel=l=>l.country?`${ciName(l.name)}, ${cName(l.country)}`:l.name;
+const shortCity=l=>locName(l).split(" (")[0].split(" ·")[0];
+const fmtNum=(x,d=0)=>x.toLocaleString(LOCALE[LANG],{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtDM=(d,mo)=>LANG==="en"?`${pad(mo)}/${pad(d)}`:`${pad(d)}/${pad(mo)}`;
+const fmtDate=(y,mo,d)=>LANG==="en"?`${pad(mo)}/${pad(d)}/${y}`:`${pad(d)}/${pad(mo)}/${y}`;
+function phaseName(e){const p=t("ph");
+  if(e<7||e>=353)return p[0];if(e<83)return p[1];if(e<97)return p[2];if(e<173)return p[3];
+  if(e<187)return p[4];if(e<263)return p[5];if(e<277)return p[6];return p[7];}
+const dirName=az=>t("dirs")[Math.round(n360(az)/22.5)%16];
+const dirWord=az=>t("dirWord")[Math.round(n360(az)/45)%8];
+function hemiName(lat){return Math.abs(lat)<1.5?t("hEq"):lat>0?t("hN"):t("hS");}
+const fmtLat=l=>`${Math.abs(l).toFixed(2)}° ${l>=0?t("latN"):t("latS")}`;
+const fmtLon=l=>`${Math.abs(l).toFixed(2)}° ${l>=0?t("lonE"):t("lonW")}`;
+// melhor momento para observar no dia: céu escuro, Lua alta (mas não no zênite)
+function bestView(day){
+  let c=day.pts.filter(p=>p.mAlt>3&&p.sAlt<-6);
+  if(!c.length)c=day.pts.filter(p=>p.mAlt>3);
+  if(!c.length)return {p:day.culm,up:false};
+  const top=Math.min(70,Math.max(...c.map(p=>p.mAlt)));
+  let best=null,bs=-1e9;
+  c.forEach((p,i)=>{const sc=-Math.abs(p.mAlt-top)+(p.waxing?i:-i)*1e-4;if(sc>bs){bs=sc;best=p;}});
+  return {p:best,up:true};
+}
+
+/* ============ ECLIPSES ============ */
+const uvec=(ra,dec)=>[cos(dec)*cos(ra),cos(dec)*sin(ra),sin(dec)];
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function circOverlap(r1,r2,d){ // área de interseção de dois círculos
+  if(d>=r1+r2)return 0; if(d<=Math.abs(r1-r2))return Math.PI*Math.min(r1,r2)**2;
+  const a=r1*r1*Math.acos(clamp((d*d+r1*r1-r2*r2)/(2*d*r1))), b=r2*r2*Math.acos(clamp((d*d+r2*r2-r1*r1)/(2*d*r2)));
+  return a+b-0.5*Math.sqrt(Math.max(0,(-d+r1+r2)*(d+r1-r2)*(d-r1+r2)*(d+r1+r2)));
+}
+// estado de eclipse num instante; lat/lon opcionais para a visibilidade local
+function eclipseAt(ms,lat,lon){
+  const b=bodies(ms), RAU=b.se.dist/149597870.7, D=b.me.dist;
+  const pm=Math.asin(6378.14/D), ps=8.794/3600*RAD/RAU, ss=959.63/3600*RAD/RAU, sm=Math.asin(1737.4/D);
+  const vS=uvec(b.s.ra,b.s.dec), vM=uvec(b.m.ra,b.m.dec);
+  const psi=Math.acos(clamp(dot3(vS,vM))), sepA=Math.PI-psi;
+  const f1=1.02*(pm+ss+ps), f2=1.02*(pm-ss+ps);
+  const out={psi,sepA,pm,ps,ss,sm,f1,f2,DRe:D/6378.14,lunar:null,solarGlobal:null,solar:null};
+  if(sepA<f1+sm){const umag=(f2+sm-sepA)/(2*sm);out.lunar={type:sepA<f2-sm?"total":umag>0?"partial":"penumbral",umag,pmag:(f1+sm-sepA)/(2*sm)};}
+  if(psi<pm-ps+ss+sm)out.solarGlobal={type:psi<pm-ps?(sm>ss?"total":"annular"):"partial"};
+  if(lat!=null){
+    const lst=n360(gmst(b.JD)+lon), R=6378.14;
+    const o=[R*cos(lat)*cos(lst),R*cos(lat)*sin(lst),R*sin(lat)];
+    const tm=[vM[0]*D-o[0],vM[1]*D-o[1],vM[2]*D-o[2]], dt=Math.hypot(...tm), tu=tm.map(x=>x/dt);
+    const sep=Math.acos(clamp(dot3(vS,tu))), smt=Math.asin(1737.4/dt);
+    if(sep<ss+smt){const obsc=circOverlap(ss,smt,sep)/(Math.PI*ss*ss);
+      out.solar={type:(smt>ss&&sep<smt-ss)?"total":(smt<ss&&sep<ss-smt)?"annular":"partial",obsc};}
+  }
+  return out;
+}
+// próximo eclipse (instante de máximo) a partir de ms
+function findNextEclipse(ms,kind){
+  let from=ms+2*3600000;
+  for(let i=0;i<40;i++){
+    const tp=nextPhase(from,kind==="solar"?0:180);if(!tp)return null;
+    const f=x=>{const e=eclipseAt(x);return kind==="solar"?e.psi:e.sepA;};
+    let a=tp-8*3600000,b=tp+8*3600000;
+    for(let j=0;j<40;j++){const m1=a+(b-a)/3,m2=b-(b-a)/3;if(f(m1)<f(m2))b=m2;else a=m1;}
+    const tm=(a+b)/2,e=eclipseAt(tm);
+    if(tm>ms+3600000&&(kind==="solar"?e.solarGlobal:e.lunar))return {ms:tm,e};
+    from=tp+86400000;
+  }
+  return null;
+}
+function eclipseText(ms,loc){
+  const e=eclipseAt(ms,loc.lat,loc.lon), st=compute(ms,loc.lat,loc.lon), c=shortCity(loc);
+  if(e.lunar){const L=t("eLunar")[e.lunar.type];return {kind:"lunar",e,txt:`${L} · ${st.mAlt>-0.3?t("eSeen",{c}):t("eNotSeen",{c})}`};}
+  if(e.solarGlobal){const s=e.solar&&st.sAlt>-0.3?e.solar:null;const Lb=t("eSolar")[s?s.type:e.solarGlobal.type];
+    return {kind:"solar",e,txt:`${Lb} · ${s?t("eSeenSun",{c,p:fmtNum(s.obsc*100)}):t("eNotSeen",{c})}`};}
+  return null;
+}
+
+function applyStatic(){
+  document.documentElement.lang=LANG==="pt"?"pt-BR":LANG;
+  document.title=t("title");
+  for(const el of document.querySelectorAll("[data-i18n]"))el.innerHTML=t(el.dataset.i18n);
+  for(const el of document.querySelectorAll("[data-i18n-ph]"))el.placeholder=t(el.dataset.i18nPh);
+  for(const el of document.querySelectorAll("[data-i18n-aria]"))el.setAttribute("aria-label",t(el.dataset.i18nAria));
+  for(const b of document.querySelectorAll("#langSeg button"))b.classList.toggle("on",b.dataset.lang===LANG);
+}
+
+/* ============ DESENHO DA LUA ============ */
+let UID=0;
+const MARIA=[ // posições (fração do raio) num disco com norte para cima, como visto do hemisfério norte
+ [-0.60,-0.02,0.25,0.40,-10],[-0.33,-0.44,0.27,0.21,-15],[0.13,-0.42,0.17,0.15,0],[0.29,-0.12,0.20,0.16,10],
+ [0.67,-0.30,0.12,0.10,0],[0.55,0.16,0.11,0.17,10],[0.33,0.26,0.09,0.08,0],[-0.18,0.36,0.17,0.12,0],
+ [-0.46,0.36,0.09,0.08,0],[-0.06,-0.71,0.38,0.06,0],[0.05,0.05,0.10,0.08,0]];
+function litPath(r,k){const e=r*(1-2*k);const sw=e>0?0:1;return `M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${Math.abs(e).toFixed(3)} ${r} 0 0 ${sw} 0 ${-r}Z`;}
+function mariaSVG(r,rot,fill){
+  let s=`<g transform="rotate(${rot.toFixed(2)})" fill="${fill}">`;
+  for(const m of MARIA)s+=`<ellipse cx="${(m[0]*r).toFixed(2)}" cy="${(m[1]*r).toFixed(2)}" rx="${(m[2]*r).toFixed(2)}" ry="${(m[3]*r).toFixed(2)}" transform="rotate(${m[4]} ${(m[0]*r).toFixed(2)} ${(m[1]*r).toFixed(2)})"/>`;
+  s+=`<circle cx="${(-0.12*r).toFixed(2)}" cy="${(0.74*r).toFixed(2)}" r="${(0.035*r).toFixed(2)}" fill="#fffaf0"/></g>`;
+  return s;
+}
+// Z = ângulo (graus, anti-horário a partir do "para cima") do limbo iluminado; rot = giro das manchas (norte lunar)
+function moonSVG(cx,cy,r,k,Z,rot,opt={}){
+  const id=++UID;
+  const ang=atan2(-cos(Z),-sin(Z));
+  const op=opt.opacity!=null?` opacity="${opt.opacity}"`:"";
+  return `<g transform="translate(${cx} ${cy})"${op}>
+  <defs><clipPath id="mc${id}"><path d="${litPath(r,k)}" transform="rotate(${ang.toFixed(2)})"/></clipPath>
+  <radialGradient id="mg${id}" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#fbf6e6"/><stop offset="1" stop-color="#d3cab2"/></radialGradient></defs>
+  ${opt.glow?`<circle r="${r*1.35}" fill="#f3d58a" opacity="${(0.05+0.12*k).toFixed(3)}"/>`:""}
+  <circle r="${r}" fill="#1d2335"/>
+  <g opacity=".35">${mariaSVG(r,rot,"#121726")}</g>
+  <g clip-path="url(#mc${id})"><circle r="${r}" fill="url(#mg${id})"/>${mariaSVG(r,rot,"#b3ab98")}</g>
+  <circle r="${r}" fill="none" stroke="#ffffff" stroke-opacity=".14"/>
+  </g>`;
+}
+const svgOpen=(w,h,extra="")=>`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" ${extra}>`;
+// orientação na passagem meridiana (ponto mais alto): q = 0 se a Lua passa ao sul do zênite, 180 se ao norte
+function culminationQ(lat,dec){return lat-dec>=0?0:180;}
+
+/* ============ ESTADO ============ */
+const S={loc:null,y:2026,mo:1,d:1,min:21*60,playing:false,cmpMode:"local",cmp:[findCity("Fort Smith"),findCity("Macapá"),findCity("Lisboa")],tideA:1.0,tideLag:0};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function curMs(){return wallToUTC(S.loc,S.y,S.mo,S.d,S.min);}
+function setWallFromMs(ms){const w=utcToWall(S.loc,ms);S.y=w.y;S.mo=w.mo;S.d=w.d;S.min=w.h*60+w.mi;}
+function normalizeWall(){const t=new Date(Date.UTC(S.y,S.mo-1,S.d,0,S.min));S.y=t.getUTCFullYear();S.mo=t.getUTCMonth()+1;S.d=t.getUTCDate();S.min=t.getUTCHours()*60+t.getUTCMinutes();}
+
+/* ============ VARREDURA DO DIA (cache) ============ */
+const dayCache=new Map();
+function dayScan(loc,y,mo,d){
+  const key=[loc.lat,loc.lon,loc.tz,loc.fixedOff,y,mo,d].join("|");
+  if(dayCache.has(key))return dayCache.get(key);
+  const t0=wallToUTC(loc,y,mo,d,0), t1=wallToUTC(loc,y,mo,d+1,0);
+  const N=Math.round((t1-t0)/600000);
+  const pts=[];
+  for(let i=0;i<=N;i++){const ms=t0+i*600000;pts.push(compute(ms,loc.lat,loc.lon));}
+  const ev={moonRise:[],moonSet:[],sunRise:[],sunSet:[]};
+  const cross=(key,h0,up,dn)=>{for(let i=1;i<pts.length;i++){const a=pts[i-1][key]-h0,b=pts[i][key]-h0;
+    if(a<0&&b>=0)ev[up].push(pts[i-1].ms+(-a/(b-a))*600000);
+    if(a>=0&&b<0)ev[dn].push(pts[i-1].ms+(a/(a-b))*600000);}};
+  cross("mAlt",-0.3,"moonRise","moonSet");cross("sAlt",-0.3,"sunRise","sunSet");
+  let best=pts[0];for(const p of pts)if(p.mAlt>best.mAlt)best=p;
+  const res={t0,t1,pts,ev,culm:best};
+  dayCache.set(key,res);if(dayCache.size>260)dayCache.delete(dayCache.keys().next().value);
+  return res;
+}
+
+
+/* ============ MARÉ HARMÔNICA (Santa Catarina) ============
+   Constantes harmônicas ajustadas às previsões oficiais das Tábuas das Marés da Marinha do Brasil (CHM/DHN)
+   para dez/2026 nos 4 portos de SC. Alturas acima do Nível de Redução (NR) da carta náutica, como na tábua. */
+const TIDE_ST={
+ SFS:{name:"Porto de São Francisco do Sul",lat:-26.25,lon:-48.64},
+ ITJ:{name:"Porto de Itajaí",lat:-26.9067,lon:-48.6492},
+ FLN:{name:"Porto de Florianópolis",lat:-27.5878,lon:-48.5569},
+ IMB:{name:"Porto de Imbituba",lat:-28.2333,lon:-48.65}
+};
+const TIDE_K={"SFS":{"Z0":0.8556,"c":{"M2":[0.4119,165.8],"S2":[0.2661,175.2],"N2":[0.071,238.9],"K1":[0.0587,11.7],"O1":[0.1126,301.3],"Q1":[0.0412,276.5],"MU2":[0.0307,185.8],"M4":[0.18,18.9],"MS4":[0.0761,111.4],"MN4":[0.0905,336.0],"M3":[0.1158,175.6],"MK3":[0.0896,69.5],"MO3":[0.0477,10.8],"SK3":[0.0168,247.2],"M6":[0.0027,249.8],"2MS6":[0.006,60.9],"MSF":[0.0168,108.4],"K2":[0.0958,161.0],"P1":[0.0197,9.3],"T2":[0.0205,152.9],"L2":[0.0272,161.9],"NU2":[0.0104,250.3],"2N2":[0.0226,243.4],"MK4":[0.0251,97.1]}},"ITJ":{"Z0":0.5996,"c":{"M2":[0.2439,151.4],"S2":[0.1722,158.7],"N2":[0.0417,221.5],"K1":[0.0496,6.2],"O1":[0.1031,298.0],"Q1":[0.0322,270.2],"MU2":[0.0201,146.8],"M4":[0.0704,289.7],"MS4":[0.0306,0.4],"MN4":[0.0311,240.1],"M3":[0.036,121.3],"MK3":[0.0323,26.1],"MO3":[0.0201,331.5],"SK3":[0.0087,151.2],"M6":[0.0056,186.5],"2MS6":[0.0044,204.2],"MSF":[0.045,201.6],"K2":[0.062,144.5],"P1":[0.0167,3.8],"T2":[0.0133,136.4],"L2":[0.0161,147.5],"NU2":[0.0061,232.9],"2N2":[0.0133,226.0],"MK4":[0.0101,346.1]}},"FLN":{"Z0":0.613,"c":{"M2":[0.253,161.7],"S2":[0.1864,160.8],"N2":[0.0527,246.3],"K1":[0.0693,7.4],"O1":[0.1214,305.8],"Q1":[0.0408,269.5],"MU2":[0.0306,189.9],"M4":[0.092,284.7],"MS4":[0.047,43.2],"MN4":[0.042,234.1],"M3":[0.044,132.1],"MK3":[0.0376,49.1],"MO3":[0.0337,293.0],"SK3":[0.0115,163.5],"M6":[0.0042,269.8],"2MS6":[0.0066,307.7],"MSF":[0.1375,347.0],"K2":[0.0671,146.6],"P1":[0.0233,5.0],"T2":[0.0144,138.5],"L2":[0.0167,157.8],"NU2":[0.0077,257.7],"2N2":[0.0168,250.8],"MK4":[0.0155,28.9]}},"IMB":{"Z0":0.4444,"c":{"M2":[0.1508,151.2],"S2":[0.1074,153.1],"N2":[0.042,241.9],"K1":[0.0637,356.0],"O1":[0.1163,295.4],"Q1":[0.0362,265.0],"MU2":[0.0196,142.5],"M4":[0.0281,176.1],"MS4":[0.0111,268.0],"MN4":[0.0182,124.9],"M3":[0.0121,103.8],"MK3":[0.0083,340.6],"MO3":[0.0091,285.3],"SK3":[0.0077,96.2],"M6":[0.007,195.5],"2MS6":[0.0028,136.6],"K2":[0.0387,138.9],"P1":[0.0214,353.6],"T2":[0.0083,130.8],"L2":[0.01,147.3],"NU2":[0.0061,253.3],"2N2":[0.0134,246.4],"MK4":[0.0037,253.7]}}};
+// cidade → porto de referência (Santa Catarina)
+const TIDE_CITY={"Joinville (SC)":"SFS","São Francisco do Sul (SC)":"SFS","Itapoá (SC)":"SFS","Itajaí (SC)":"ITJ","Balneário Camboriú (SC)":"ITJ","Penha (SC)":"ITJ","Bombinhas (SC)":"ITJ","Florianópolis (SC)":"FLN","Garopaba (SC)":"IMB","Imbituba (SC)":"IMB","Laguna (SC)":"IMB"};
+const H_BASE={M2:[2,0,0,0,0,0,0],S2:[2,2,-2,0,0,0,0],N2:[2,-1,0,1,0,0,0],K2:[2,2,0,0,0,0,0],"2N2":[2,-2,0,2,0,0,0],MU2:[2,-2,2,0,0,0,0],NU2:[2,-1,2,-1,0,0,0],L2:[2,1,0,-1,0,0,180],T2:[2,2,-3,0,0,1,0],
+ K1:[1,1,0,0,0,0,90],O1:[1,-1,0,0,0,0,-90],P1:[1,1,-2,0,0,0,-90],Q1:[1,-2,0,1,0,0,-90],M3:[3,0,0,0,0,0,180],MSF:[0,2,-2,0,0,0,0],MM:[0,1,0,-1,0,0,0]};
+const H_COMP={M4:{M2:2},MS4:{M2:1,S2:1},MN4:{M2:1,N2:1},MK3:{M2:1,K1:1},MO3:{M2:1,O1:1},SK3:{S2:1,K1:1},MK4:{M2:1,K2:1},M6:{M2:3},"2MS6":{M2:2,S2:1},S4:{S2:2},"2SM2":{S2:2,M2:-1},"2MK3":{M2:2,K1:-1},MSN2:{M2:1,S2:1,N2:-1}};
+function hDood(n){if(H_BASE[n])return H_BASE[n];const v=[0,0,0,0,0,0,0];for(const k in H_COMP[n]){const m=H_COMP[n][k],b=H_BASE[k];for(let i=0;i<7;i++)v[i]+=m*b[i];}return v;}
+const H_DOOD={};
+function hNodal(N){const c=x=>Math.cos(x*RAD),s=x=>Math.sin(x*RAD);
+  const fm2=1.0004-0.0373*c(N)+0.0002*c(2*N), um2=-2.14*s(N);
+  const fk1=1.0060+0.1150*c(N)-0.0088*c(2*N)+0.0006*c(3*N), uk1=-8.86*s(N)+0.68*s(2*N)-0.07*s(3*N);
+  const fo1=1.0089+0.1871*c(N)-0.0147*c(2*N)+0.0014*c(3*N), uo1=10.80*s(N)-1.34*s(2*N)+0.19*s(3*N);
+  const fk2=1.0241+0.2863*c(N)+0.0083*c(2*N)-0.0015*c(3*N), uk2=-17.74*s(N)+0.68*s(2*N)-0.04*s(3*N);
+  const B={M2:[fm2,um2],N2:[fm2,um2],"2N2":[fm2,um2],MU2:[fm2,um2],NU2:[fm2,um2],L2:[fm2,um2],S2:[1,0],T2:[1,0],P1:[1,0],K1:[fk1,uk1],O1:[fo1,uo1],Q1:[fo1,uo1],K2:[fk2,uk2],
+    M3:[Math.pow(fm2,1.5),1.5*um2],MSF:[fm2,-um2],MM:[1-0.13*c(N),0]};
+  return n=>{if(B[n])return B[n];let f=1,u=0;for(const k in H_COMP[n]){const m=H_COMP[n][k];f*=Math.pow(B[k][0],Math.abs(m));u+=m*B[k][1];}return [f,u];};
+}
+const J2000MS=Date.UTC(2000,0,1,12,0,0);
+function tideHarmonic(key,ms){
+  const st=TIDE_K[key], th=(ms-J2000MS)/3600000, T=th/24/36525;
+  const s=218.3164477+481267.88123421*T, h=280.46646+36000.76983*T, p=83.3532465+4069.0137287*T, N=125.04452-1934.136261*T, p1=282.94+1.7192*T;
+  const UT=((th+12)%24+24)%24, tau=15*UT+180+h-s, A=[tau,s,h,p,-N,p1];
+  const nod=hNodal(N);let y=st.Z0;
+  for(const n in st.c){const d=H_DOOD[n]||(H_DOOD[n]=hDood(n));let V=d[6];for(let i=0;i<6;i++)V+=d[i]*A[i];const fu=nod(n);y+=fu[0]*st.c[n][0]*Math.cos((V+fu[1]-st.c[n][1])*RAD);}
+  return y;
+}
+function distKm(a,b,c,d){const R=6371,dl=(c-a)*RAD,dn=(d-b)*RAD,x=Math.sin(dl/2)**2+Math.cos(a*RAD)*Math.cos(c*RAD)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+// porto oficial de referência para um local (cidades de SC; locais personalizados até 45 km de um porto)
+function tideStationFor(loc){
+  if(loc.country==="Brasil"&&TIDE_CITY[loc.name])return TIDE_CITY[loc.name];
+  if(!loc.country){let best=null,bd=1e9;for(const k in TIDE_ST){const d=distKm(loc.lat,loc.lon,TIDE_ST[k].lat,TIDE_ST[k].lon);if(d<bd){bd=d;best=k;}}if(bd<=45)return best;}
+  return null;
+}
+
+/* ============ CONTROLES ============ */
+const sortedCountries=()=>[...COUNTRIES].sort((a,b)=>a==="Brasil"?-1:b==="Brasil"?1:cName(a).localeCompare(cName(b),LOCALE[LANG]));
+function fillCountry(){$("selCountry").innerHTML=sortedCountries().map(c=>`<option value="${esc(c)}">${esc(cName(c))}</option>`).join("")+`<option value="__custom">${esc(t("customOpt"))}</option>`;}
+function fillCities(country){$("selCity").innerHTML=CITIES.filter(c=>c.country===country).map(c=>`<option value="${CITIES.indexOf(c)}">${esc(ciName(c.name))}</option>`).join("");}
+function fillSpeed(){const v=$("speed").value||"20";const u=t("perSec");
+  $("speed").innerHTML=[[2,`2 ${t("minU")}${u}`],[20,`20 ${t("minU")}${u}`],[60,`1 ${t("hourU")}${u}`],[360,`6 ${t("hourU")}${u}`],[1440,`1 ${t("dayU")}${u}`]].map(([x,l])=>`<option value="${x}">${l}</option>`).join("");$("speed").value=v;}
+function cityOptions(sel){let h="";for(const c of sortedCountries()){h+=`<optgroup label="${esc(cName(c))}">`;for(const x of CITIES.filter(z=>z.country===c))h+=`<option value="${CITIES.indexOf(x)}" ${x===sel?"selected":""}>${esc(ciName(x.name))}</option>`;h+="</optgroup>";}return h;}
+function fillSearch(){$("cityList").innerHTML=CITIES.map(c=>`<option value="${esc(ciName(c.name)+" — "+cName(c.country))}">`).join("");}
+function syncLocSelectors(){
+  const loc=S.loc;
+  if(loc.country){$("selCountry").value=loc.country;fillCities(loc.country);$("selCity").value=CITIES.indexOf(loc);}
+  else {$("selCountry").value="__custom";$("selCity").innerHTML=`<option>${esc(loc.name)}</option>`;}
+}
+function setLocation(loc){
+  S.loc=loc;syncLocSelectors();
+  $("lat").value=loc.lat.toFixed(3);$("lon").value=loc.lon.toFixed(3);
+  render(true);
+}
+function customFromInputs(){
+  const lat=clamp(parseFloat($("lat").value)||0,-89.9,89.9), lon=clamp(parseFloat($("lon").value)||0,-180,180);
+  const off=Math.round(lon/15)*60;
+  setLocation({name:`${t("customLoc")} (${fmtLat(lat)}, ${fmtLon(lon)})`,lat,lon,tz:null,fixedOff:off,coast:true});
+}
+function syncInputs(){
+  $("date").value=`${S.y}-${pad(S.mo)}-${pad(S.d)}`;
+  $("time").value=`${pad(Math.floor(S.min/60))}:${pad(S.min%60)}`;
+  $("slider").value=S.min;
+  $("btnPlay").textContent=S.playing?t("pause"):t("play");
+}
+function setLang(l){
+  LANG=l;try{localStorage.setItem("lua-lang2",l);}catch(e){}
+  applyStatic();fillCountry();fillSpeed();fillSearch();syncLocSelectors();
+  if(!S.loc.country){S.loc.name=`${t("customLoc")} (${fmtLat(S.loc.lat)}, ${fmtLon(S.loc.lon)})`;syncLocSelectors();}
+  render(true);
+  if(window.relang3D)window.relang3D();
+}
+function initControls(){
+  applyStatic();fillCountry();fillSpeed();fillSearch();
+  $("langSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-lang]");if(b&&b.dataset.lang!==LANG)setLang(b.dataset.lang);});
+  $("selCountry").addEventListener("change",e=>{const v=e.target.value;if(v==="__custom"){customFromInputs();return;}fillCities(v);setLocation(CITIES[+$("selCity").value]);});
+  $("selCity").addEventListener("change",e=>{const c=CITIES[+e.target.value];if(c)setLocation(c);});
+  $("search").addEventListener("change",e=>{const v=e.target.value.trim().toLowerCase();if(!v)return;
+    const full=c=>[(ciName(c.name)+" — "+cName(c.country)).toLowerCase(),(c.name+" — "+c.country).toLowerCase(),((CITY_EN[c.name]||c.name)+" — "+(COUNTRY_EN[c.country]||c.country)).toLowerCase()];
+    const q=v.split(" — ")[0];
+    const c=CITIES.find(c=>full(c).includes(v))||CITIES.find(c=>c.name.toLowerCase().includes(q)||(CITY_EN[c.name]||"").toLowerCase().includes(q))
+      ||CITIES.find(c=>c.country.toLowerCase().includes(v)||(COUNTRY_EN[c.country]||"").toLowerCase().includes(v));
+    if(c){setLocation(c);e.target.value="";}});
+  $("lat").addEventListener("change",customFromInputs);$("lon").addEventListener("change",customFromInputs);
+  $("date").addEventListener("change",e=>{const [y,m,d]=e.target.value.split("-").map(Number);if(y){S.y=y;S.mo=m;S.d=d;render(true);}});
+  $("time").addEventListener("change",e=>{const [h,m]=e.target.value.split(":").map(Number);if(!isNaN(h)){S.min=h*60+m;render(true);}});
+  $("slider").addEventListener("input",e=>{S.min=+e.target.value;render(false);});
+  $("btnNow").onclick=()=>{setWallFromMs(Date.now());render(true);};
+  $("btnPlay").onclick=()=>{S.playing=!S.playing;$("btnPlay").textContent=S.playing?t("pause"):t("play");if(S.playing){last=performance.now();requestAnimationFrame(tick);}};
+  $("tideA").addEventListener("input",e=>{const v=parseFloat(e.target.value);if(v>0){S.tideA=v;render(false);}});
+  $("tideLag").addEventListener("input",e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){S.tideLag=v;render(false);}});
+}
+let last=0,acc=0,lastDraw=0;
+function tick(now){
+  if(!S.playing)return;
+  const dt=(now-last)/1000;last=now;
+  acc+=dt*parseFloat($("speed").value);
+  if(now-lastDraw>60&&Math.abs(acc)>=1){const m=Math.floor(acc);acc-=m;S.min+=m;normalizeWall();lastDraw=now;render(false);}
+  requestAnimationFrame(tick);
+}
+
+/* ============ RENDER ============ */
+let lastStripKey="";
+function render(full){
+  syncInputs();
+  const loc=S.loc, ms=curMs(), st=compute(ms,loc.lat,loc.lon);
+  const off=locOffset(loc,ms);
+  const day=dayScan(loc,S.y,S.mo,S.d);
+  $("clock").textContent=`${fmtDate(S.y,S.mo,S.d)} ${pad(Math.floor(S.min/60))}:${pad(S.min%60)} (${offLabel(off)})`;
+  renderYou(st,day,ms);
+  renderSky(st);
+  renderTide(st,day,ms);
+  const sk=[loc.lat,loc.lon,S.y,S.mo,S.d,LANG].join("|");
+  if(full||sk!==lastStripKey){renderStrip(st,ms);lastStripKey=sk;}
+  else markStrip();
+  if(window.update3D)window.update3D();
+}
+
+// escurecimento/avermelhado da Lua num eclipse lunar (desenho 2D)
+function eclTint(cx,cy,r,ms){const e=eclipseAt(ms);if(!e.lunar)return "";
+  const u=clamp(e.lunar.umag,0,1), p=clamp(e.lunar.pmag,0,1);
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#000" opacity="${(0.28*p).toFixed(2)}"/>`+(u>0?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#8a2c10" opacity="${(0.72*u).toFixed(2)}" style="mix-blend-mode:multiply"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#b2401a" opacity="${(0.28*u).toFixed(2)}"/>`:"");}
+function renderYou(st,day,ms){
+  const loc=S.loc;
+  $("youSub").textContent=`${locLabel(loc)} · ${hemiName(loc.lat)}`;
+  const up=st.mAlt>-0.3;
+  $("bigMoon").innerHTML=svgOpen(280,280,`role="img" aria-label="${esc(phaseName(st.elong))}"`)+
+    `<defs><radialGradient id="bgm" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1a2445"/><stop offset="1" stop-color="#0a0e1a" stop-opacity="0"/></radialGradient></defs>
+     <circle cx="140" cy="140" r="138" fill="url(#bgm)"/>
+     ${moonSVG(140,140,108,st.k,st.Z,st.q,{glow:true,opacity:up?1:0.55})}${eclTint(140,140,108,ms)}
+     <g font-family="IBM Plex Mono" font-size="13" fill="#8a93ab" text-anchor="middle"><text x="140" y="16">${esc(t("zen"))}</text><text x="140" y="274">${esc(t("hor"))}</text></g></svg>`;
+  $("phaseBig").textContent=phaseName(st.elong);
+  $("phasePill").innerHTML=`${esc(t("illum",{p:fmtNum(st.k*100)}))} · ${st.waxing?t("growing"):t("shrinking")}`;
+  const et=eclipseText(ms,loc);
+  $("eclPill").innerHTML=et?`<div class="eclpill ${et.kind}">${et.kind==="lunar"?"🌕":"☀️"} ${esc(et.txt)}</div>`:"";
+  const age=(ms-prevNewMoon(ms))/86400000;
+  const ev=day.ev, ts=a=>a.length?a.map(x=>hhmm(loc,x)).join(", "):"—";
+  const facts=[
+    [t("fAlt"),up?t("altUp",{a:fmtNum(st.mAlt,0),d:dirName(st.mAz)}):t("altDown",{a:fmtNum(st.mAlt,0)})],
+    [t("fRise"),`${ts(ev.moonRise)} / ${ts(ev.moonSet)}`],
+    [t("fAge"),t("ageV",{d:fmtNum(age,1)})]
+  ];
+  $("facts").innerHTML=facts.map(f=>`<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join("");
+  const names=[[0,"nNew"],[90,"nFq"],[180,"nFull"],[270,"nLq"]];
+  const nx=names.map(([a,n])=>({n:t(n),t:nextPhase(ms,a)})).sort((a,b)=>a.t-b.t);
+  $("nextPhases").innerHTML=nx.map(x=>{const w=utcToWall(loc,x.t);return `<div>${esc(x.n)}<b>${fmtDM(w.d,w.mo)} ${pad(w.h)}:${pad(w.mi)}</b></div>`;}).join("");
+}
+
+function lerpC(a,b,k){const pa=a.match(/\w\w/g).map(h=>parseInt(h,16)),pb=b.match(/\w\w/g).map(h=>parseInt(h,16));return "#"+pa.map((v,i)=>Math.round(v+(pb[i]-v)*k).toString(16).padStart(2,"0")).join("");}
+function skyColors(sAlt){
+  const st=[[-90,"060a18","0e1830"],[-18,"060a18","0e1830"],[-12,"0b1430","27305a"],[-6,"1c2a5c","8a5a6a"],[0,"3a5c9a","f0a868"],[8,"3f7dcc","9cc6ec"],[90,"2f6fc4","8fbde8"]];
+  for(let i=1;i<st.length;i++)if(sAlt<=st[i][0]){const k=(sAlt-st[i-1][0])/(st[i][0]-st[i-1][0]);return [lerpC(st[i-1][1],st[i][1],k),lerpC(st[i-1][2],st[i][2],k)];}
+  return ["#"+st[6][1],"#"+st[6][2]];
+}
+const STARS=Array.from({length:90},(_,i)=>{const a=Math.sin(i*12.9898)*43758.5453,b=Math.sin(i*78.233)*12345.678;return [a-Math.floor(a),b-Math.floor(b),((i*37)%10)/10];});
+function renderSky(st){
+  const W=720,H=330,HY=250,TOP=18,span=100;
+  const c=st.mAz;
+  const X=az=>W/2+n180(az-c)/span*(W/2);
+  const Y=alt=>HY-alt/90*(HY-TOP);
+  const [cTop,cHor]=skyColors(st.sAlt);
+  let s=svgOpen(W,H,`role="img" aria-label="${esc(t("hSky"))}"`)+`<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cTop}"/><stop offset="1" stop-color="${cHor}"/></linearGradient></defs>
+  <rect width="${W}" height="${HY}" fill="url(#skyg)"/>`;
+  const starOp=clamp((-st.sAlt-6)/10,0,1);
+  if(starOp>0)for(const [x,y,b] of STARS)s+=`<circle cx="${(x*W).toFixed(1)}" cy="${(y*(HY-10)).toFixed(1)}" r="${(0.6+b*0.9).toFixed(2)}" fill="#fff" opacity="${(starOp*(0.35+b*0.6)).toFixed(2)}"/>`;
+  for(const a of [30,60])s+=`<line x1="0" x2="${W}" y1="${Y(a)}" y2="${Y(a)}" stroke="#fff" stroke-opacity=".10" stroke-dasharray="3 5"/><text x="6" y="${Y(a)-4}" font-size="10.5" fill="#fff" fill-opacity=".5" font-family="IBM Plex Mono">${a}°</text>`;
+  const sx=X(st.sAz), sIn=Math.abs(n180(st.sAz-c))<=span;
+  if(sIn&&st.sAlt>-12){s+=`<circle cx="${sx}" cy="${Y(st.sAlt)}" r="34" fill="#ffb54a" opacity=".18"/><circle cx="${sx}" cy="${Y(st.sAlt)}" r="17" fill="#ffd27a"/>`;}
+  s+=`<path d="M0 ${HY} Q90 ${HY-9} 180 ${HY-3} T360 ${HY-6} T540 ${HY-2} T${W} ${HY-7} V${H} H0Z" fill="#0b1018"/><rect y="${HY}" width="${W}" height="${H-HY}" fill="#0b1018"/>`;
+  s+=`<line x1="0" x2="${W}" y1="${HY}" y2="${HY}" stroke="#fff" stroke-opacity=".18"/>`;
+  const C8=t("card8");
+  for(let i=0;i<8;i++){const az=i*45;if(Math.abs(n180(az-c))>span)continue;const x=X(az);s+=`<line x1="${x}" x2="${x}" y1="${HY}" y2="${HY+8}" stroke="#fff" stroke-opacity=".4"/><text x="${x}" y="${HY+24}" text-anchor="middle" font-size="13" fill="#cfd5e6" font-family="IBM Plex Sans" font-weight="600">${C8[i]}</text>`;}
+  const mx=W/2, up=st.mAlt>-0.3, my=up?Y(st.mAlt):Math.min(Y(st.mAlt),H-40);
+  if(!up)s+=`<text x="${mx}" y="${my-46}" text-anchor="middle" font-size="12" fill="#cfd5e6">${esc(t("moonBelow",{a:fmtNum(st.mAlt,0)}))}</text>`;
+  s+=moonSVG(mx,my,32,st.k,st.Z,st.q,{glow:up,opacity:up?1:0.4})+eclTint(mx,my,32,st.ms);
+  if(!sIn||st.sAlt<=-12){const left=n180(st.sAz-c)<0;const ay=clamp(Y(st.sAlt),TOP+20,H-20);
+    s+=`<g font-size="12" fill="#ffcf7a" font-family="IBM Plex Sans"><text x="${left?14:W-14}" y="${ay}" text-anchor="${left?"start":"end"}">${left?"◀ ":""}${esc(t("sun"))} (${fmtNum(st.sAlt,0)}°)${left?"":" ▶"}</text></g>`;}
+  s+=`<text x="${W-8}" y="${H-8}" text-anchor="end" font-size="10.5" fill="#8a93ab" font-family="IBM Plex Mono">${esc(t("facing",{d:dirName(c)}))}</text></svg>`;
+  $("sky").innerHTML=s;
+  $("skyCallout").innerHTML=up?t("skyUp",{a:fmtNum(st.mAlt,0),d:dirWord(st.mAz)}):t("skyDown");
+}
+
+function renderTide(st,day,ms){
+  const loc=S.loc, A=S.tideA, lagMs=S.tideLag*3600000;
+  const stKey=tideStationFor(loc), official=!!stKey;
+  let pts;
+  if(official){
+    pts=[];for(let x=day.t0;x<=day.t1+1;x+=300000)pts.push({ms:x,h:tideHarmonic(stKey,x)});
+  }else{
+    const P2=x=>(3*x*x-1)/2;
+    pts=day.pts.map(p=>{
+      const q=S.tideLag?compute(p.ms-lagMs,loc.lat,loc.lon):p;
+      return {ms:p.ms,eta:Math.pow(384400/q.mDist,3)*P2(sin(q.mAltGeo))+0.4602*Math.pow(149597870.7/q.sDist,3)*P2(sin(q.sAltGeo))};
+    });
+    const mean=pts.reduce((a,p)=>a+p.eta,0)/pts.length;
+    for(const p of pts)p.h=A*(p.eta-mean)/2.19;
+  }
+  const dtStep=pts[1].ms-pts[0].ms;
+  const ext=[];
+  for(let i=1;i<pts.length-1;i++){const a=pts[i-1].h,b=pts[i].h,c=pts[i+1].h;
+    if((b>a&&b>=c)||(b<a&&b<=c)){const den=a-2*b+c;const dx=den?0.5*(a-c)/den:0;const tx=pts[i].ms+dx*dtStep;if(tx>=day.t0&&tx<day.t1)ext.push({ms:tx,h:b-0.25*(a-c)*dx,hi:b>a});}}
+  const hs=pts.map(p=>p.h), hmin=Math.min(...hs), hmax=Math.max(...hs), range=hmax-hmin;
+  const e=st.elong, dS=Math.min(Math.abs(n180(e)),Math.abs(n180(e-180)));
+  const regime=dS<35?t("spring"):dS>55?t("neap"):t("mid");
+  $("tideSub").textContent=t("tideSub",{loc:locLabel(loc),date:fmtDate(S.y,S.mo,S.d)});
+  $("tidePills").innerHTML=`<span class="pill"><b>${esc(regime)}</b></span><span class="pill">${t("range",{r:fmtNum(range,2)})}</span>`+
+    (official?`<span class="pill official">⚓ ${t("srcOfficial",{p:esc(TIDE_ST[stKey].name)})}</span>`:"");
+  $("tideInputs").classList.toggle("hidden",official);
+  const W=780,H=280,ml=50,mr=16,mt=26,mb=34,iw=W-ml-mr,ih=H-mt-mb;
+  let lo,hi;
+  if(official){lo=Math.min(0,Math.floor((hmin-0.1)*4)/4);hi=Math.max(1,Math.ceil((hmax+0.15)*4)/4);}
+  else{const ymax=Math.max(A*0.6,...hs.map(Math.abs))*1.12;lo=-ymax;hi=ymax;}
+  const X=x=>ml+(x-day.t0)/(day.t1-day.t0)*iw, Y=h=>mt+(hi-h)/(hi-lo)*ih;
+  let s=svgOpen(W,H,`role="img" aria-label="${esc(t("tideAria"))}"`);
+  const span=hi-lo, step=span>3?1:span>1.2?0.25:0.1;
+  for(let v=Math.ceil(lo/step-1e-9)*step;v<=hi+1e-9;v+=step){const y=Y(v);s+=`<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="#fff" stroke-opacity="${Math.abs(v)<1e-9?0.25:0.07}"/><text x="${ml-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#8a93ab" font-family="IBM Plex Mono">${fmtNum(Math.abs(v)<1e-9?0:v,step<0.25?1:2)}</text>`;}
+  s+=`<text x="${ml}" y="14" font-size="11" fill="#8a93ab">${esc(official?t("yAxisNR"):t("yAxis"))}</text>`;
+  const night=[];let ns=null;for(const p of day.pts){if(p.sAlt<-0.3&&ns==null)ns=p.ms;if(p.sAlt>=-0.3&&ns!=null){night.push([ns,p.ms]);ns=null;}}if(ns!=null)night.push([ns,day.t1]);
+  for(const [a,b] of night)s+=`<rect x="${X(a)}" y="${mt}" width="${X(b)-X(a)}" height="${ih}" fill="#000" opacity=".22"/>`;
+  for(let h=0;h<=24;h+=3){const x=X(day.t0+h*3600000);s+=`<line x1="${x}" x2="${x}" y1="${mt+ih}" y2="${mt+ih+5}" stroke="#8a93ab"/><text x="${x}" y="${mt+ih+19}" text-anchor="middle" font-size="11" fill="#8a93ab" font-family="IBM Plex Mono">${pad(h%24)}h</text>`;}
+  if(official){const z=TIDE_K[stKey].Z0,y=Y(z);s+=`<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="#f3d58a" stroke-opacity=".35" stroke-dasharray="4 5"/><text x="${W-mr-4}" y="${y-4}" text-anchor="end" font-size="10.5" fill="#f3d58a" fill-opacity=".8">${esc(t("meanLvl"))} ${fmtNum(z,2)} m</text>`;}
+  const base=official?Math.max(lo,0):0;
+  const line=pts.map((p,i)=>`${i?"L":"M"}${X(p.ms).toFixed(1)} ${Y(p.h).toFixed(1)}`).join("");
+  s+=`<path d="${line}L${X(pts[pts.length-1].ms)} ${Y(base)}L${X(pts[0].ms)} ${Y(base)}Z" fill="#3987e5" opacity=".14"/>`;
+  s+=`<path d="${line}" fill="none" stroke="#3987e5" stroke-width="2" stroke-linejoin="round"/>`;
+  for(const x of ext){const px=X(x.ms),py=Y(x.h);s+=`<circle cx="${px}" cy="${py}" r="4.5" fill="#3987e5" stroke="#111829" stroke-width="2"/><text x="${px}" y="${x.hi?py-10:py+18}" text-anchor="middle" font-size="11" fill="#cfd5e6" font-family="IBM Plex Mono">${hhmm(loc,x.ms)}</text>`;}
+  if(ms>=day.t0&&ms<=day.t1){const nx=X(ms);s+=`<line x1="${nx}" x2="${nx}" y1="${mt}" y2="${mt+ih}" stroke="#f3d58a" stroke-width="1.5"/><text x="${nx}" y="${mt-6}" text-anchor="middle" font-size="11" fill="#f3d58a">${esc(t("now"))}</text>`;}
+  s+=`<line id="xh" x1="0" x2="0" y1="${mt}" y2="${mt+ih}" stroke="#cfd5e6" stroke-opacity=".6" style="display:none"/><circle id="xd" r="5" fill="#3987e5" stroke="#fff" stroke-width="1.5" style="display:none"/>`;
+  s+=`<rect id="hit" x="${ml}" y="${mt}" width="${iw}" height="${ih}" fill="transparent"/></svg>`;
+  $("tideChart").innerHTML=s;
+  const svg=$("tideChart").querySelector("svg"), tip=$("tip"), hit=svg.querySelector("#hit"), xh=svg.querySelector("#xh"), xd=svg.querySelector("#xd");
+  const fmtH=v=>official?`${fmtNum(v,2)} m`:`${v>=0?"+":""}${fmtNum(v,2)} m`;
+  const move=ev=>{const r=svg.getBoundingClientRect();const vx=(ev.clientX-r.left)/r.width*W;
+    let best=pts[0],bd=1e9;for(const p of pts){const d=Math.abs(X(p.ms)-vx);if(d<bd){bd=d;best=p;}}
+    const px=X(best.ms),py=Y(best.h);xh.setAttribute("x1",px);xh.setAttribute("x2",px);xh.style.display="";xd.setAttribute("cx",px);xd.setAttribute("cy",py);xd.style.display="";
+    tip.innerHTML="";const b=document.createElement("b");b.textContent=hhmm(loc,best.ms);const sp=document.createElement("span");sp.textContent=`  ${t("level")} `;tip.append(b,sp,document.createTextNode(fmtH(best.h)));
+    tip.style.left=(px/W*r.width)+"px";tip.style.top=(py/H*r.height)+"px";tip.style.opacity=1;};
+  hit.addEventListener("pointermove",move);hit.addEventListener("pointerleave",()=>{tip.style.opacity=0;xh.style.display="none";xd.style.display="none";});
+  let warn="";
+  if(official){const pn=TIDE_ST[stKey].name;const isPort=(stKey==="SFS"&&/São Francisco/.test(loc.name))||(stKey==="ITJ"&&/^Itajaí/.test(loc.name))||(stKey==="FLN"&&/^Florianópolis/.test(loc.name))||(stKey==="IMB"&&/^Imbituba/.test(loc.name));
+    if(!isPort)warn=`<div class="warn info">${esc(t("refPort",{c:shortCity(loc),p:pn}))}${/^Joinville/.test(loc.name)?esc(t("refJoinville")):""}</div>`;}
+  else if(!loc.coast)warn=`<div class="warn">${esc(t("inland",{c:shortCity(loc)}))}</div>`;
+  $("tideWarn").innerHTML=warn;
+  $("tideNote").innerHTML=official?t("noteTideOfficial"):t("noteTideTheo");
+  $("tideTable").innerHTML=`<thead><tr><th>${esc(t("thEv"))}</th><th>${esc(t("thTime"))}</th><th>${esc(t("thLvl"))}</th></tr></thead><tbody>`+
+    ext.map(x=>`<tr><td style="font-family:IBM Plex Sans">${esc(x.hi?t("hi"):t("lo"))}</td><td>${hhmm(loc,x.ms)}</td><td>${fmtH(x.h)}</td></tr>`).join("")+`</tbody>`;
+}
+
+function renderStrip(st,ms){
+  const loc=S.loc;
+  const start=prevNewMoon(ms), end=nextPhase(start+86400000*5,0);
+  const w0=utcToWall(loc,start);
+  const days=[];
+  for(let i=0;i<=31;i++){const x=wallToUTC(loc,w0.y,w0.mo,w0.d+i,12*60);if(x>end+43200000)break;days.push(x);}
+  const row=(lat,label)=>{
+    const L={lat,lon:loc.lon,tz:loc.tz,fixedOff:loc.fixedOff};
+    let h=`<div class="lab">${label}</div><div class="striprow">`;
+    for(const x of days){const w=utcToWall(loc,x);const bv=bestView(dayScan(L,w.y,w.mo,w.d));const c=bv.p;
+      h+=`<button class="day" data-y="${w.y}" data-m="${w.mo}" data-d="${w.d}" title="${fmtDM(w.d,w.mo)} · ${esc(phaseName(c.elong))} · ${fmtNum(c.k*100)}%">${svgOpen(32,32)}${moonSVG(16,16,13,c.k,c.Z,c.q,{opacity:bv.up?1:0.4})}</svg><small>${fmtDM(w.d,w.mo)}</small></button>`;}
+    return h+"</div>";
+  };
+  const opp=Math.abs(loc.lat)<0.5?(loc.lat>=0?-26:35):-loc.lat;
+  $("strip").innerHTML=row(loc.lat,`${esc(shortCity(loc))}<br>${fmtLat(loc.lat)}`)+row(opp,`${esc(t("oppRow"))}<br>${fmtLat(opp)}`);
+  $("strip").querySelectorAll(".day").forEach(b=>b.addEventListener("click",()=>{S.y=+b.dataset.y;S.mo=+b.dataset.m;S.d=+b.dataset.d;render(true);}));
+  markStrip();
+}
+function markStrip(){$("strip").querySelectorAll(".day").forEach(b=>b.classList.toggle("cur",+b.dataset.y===S.y&&+b.dataset.m===S.mo&&+b.dataset.d===S.d));}
+
+/* ============ INÍCIO ============ */
+initControls();
+S.loc=findCity("Joinville");
+setWallFromMs(Date.now());
+setLocation(S.loc);
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+
+const box=document.getElementById("v3d"), canvas=document.getElementById("c3d");
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+let REAL=false;
+const cfg=()=>REAL?{dm:60.27,rm:0.2725,ds:700,rs:7}:{dm:6,rm:0.5,ds:26,rs:2.4};
+const eqVec=(ra,dec,r)=>V(cos(dec)*cos(ra)*r,sin(dec)*r,-cos(dec)*sin(ra)*r);
+const COL_A=0xff6b6b, COL_B=0x4fd1c5;
+
+/* ---------- renderer / cena ---------- */
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.autoClear=false;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(45,1,0.01,6000);
+const eye=new THREE.PerspectiveCamera(10,1,0.004,6000);
+const controls=new OrbitControls(cam,canvas);
+controls.enableDamping=true;controls.dampingFactor=0.08;controls.minDistance=1.5;controls.maxDistance=2500;controls.enablePan=true;
+
+/* ---------- texturas desenhadas no navegador ---------- */
+const LAND=[
+ [[-80,10],[-75,11],[-62,10.5],[-52,5],[-50,0],[-44,-2.5],[-35,-5],[-35,-9],[-39,-15],[-41,-22],[-48,-26],[-53,-34],[-58,-38],[-65,-42],[-68,-50],[-73,-53],[-75,-48],[-73,-40],[-71,-30],[-70,-18],[-76,-14],[-81,-6],[-80,-1],[-78,2],[-77,7]],
+ [[-168,66],[-160,70],[-140,70],[-125,70],[-110,73],[-95,72],[-82,73],[-75,68],[-62,60],[-56,52],[-66,45],[-70,42],[-76,38],[-81,31],[-80,25],[-82,28],[-85,30],[-90,29],[-97,27],[-97,22],[-94,18],[-88,21],[-87,16],[-83,10],[-79,9],[-82,8],[-86,12],[-92,15],[-98,16],[-105,20],[-110,23],[-112,29],[-114,31],[-117,32],[-120,34],[-124,40],[-124,46],[-127,51],[-133,56],[-140,60],[-150,60],[-158,57],[-165,60]],
+ [[-50,60],[-42,60],[-20,70],[-18,77],[-30,83],[-55,82],[-70,77],[-55,68]],
+ [[-10,36],[-9,43],[-2,44],[-5,48],[0,50],[5,53],[8,57],[10,54],[12,56],[5,59],[5,62],[15,69],[25,71],[40,67],[45,68],[60,69],[70,73],[80,73],[100,77],[115,74],[130,72],[140,72],[160,70],[170,70],[180,68],[180,65],[170,60],[163,58],[156,51],[160,61],[150,60],[143,59],[137,55],[141,52],[140,47],[135,43],[130,42],[127,38],[126,35],[122,38],[118,38],[122,31],[120,26],[110,21],[108,17],[109,12],[105,9],[103,13],[100,13],[101,7],[103,2],[100,4],[98,8],[98,16],[94,17],[91,22],[87,21],[80,15],[77,8],[73,17],[70,21],[67,24],[60,25],[57,26],[55,22],[52,17],[44,12],[43,17],[38,22],[35,28],[34,31],[36,36],[30,36],[27,37],[27,41],[24,40],[23,37],[20,40],[19,42],[15,45],[13,45],[12,42],[16,38],[15,40],[10,44],[7,43],[3,43],[0,39],[-2,37],[-6,36]],
+ [[-17,15],[-17,21],[-13,27],[-10,30],[-6,35],[0,36],[10,37],[11,33],[20,31],[25,32],[32,31],[35,28],[37,22],[39,16],[43,12],[51,12],[51,10],[44,4],[41,-2],[40,-10],[40,-15],[35,-20],[35,-25],[32,-28],[28,-33],[20,-35],[18,-32],[15,-27],[12,-18],[13,-12],[12,-5],[9,-1],[9,4],[5,6],[-3,5],[-8,4],[-13,8]],
+ [[44,-25],[47,-25],[50,-16],[49,-12],[44,-17]],
+ [[114,-22],[114,-34],[118,-35],[124,-34],[131,-31],[138,-35],[141,-38],[147,-38],[150,-37],[153,-31],[153,-25],[146,-19],[142,-11],[136,-12],[131,-12],[126,-14],[122,-18]],
+ [[130,31],[135,34],[140,35],[141,41],[145,44],[141,45],[139,40],[136,37],[132,35]],
+ [[-5,50],[1,51],[2,53],[-1,55],[-3,58],[-6,58],[-5,55],[-3,54],[-5,52]],
+ [[109,-1],[110,2],[117,7],[119,1],[116,-4],[110,-3]],[[95,5],[98,4],[104,-2],[106,-6],[101,-3]],[[131,-1],[141,-3],[150,-10],[141,-9],[137,-5]],
+ [[172,-34],[178,-38],[175,-41],[168,-46],[167,-45],[173,-41]],[[-24,64],[-14,65],[-14,66],[-22,66.5]],[[-85,22],[-74,20],[-77,23]]
+];
+function earthTexture(){
+  const W=2048,H=1024,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  const X=l=>(l+180)/360*W, Y=l=>(90-l)/180*H;
+  const oc=g.createLinearGradient(0,0,0,H);oc.addColorStop(0,"#1d4f8f");oc.addColorStop(.5,"#2a6cc0");oc.addColorStop(1,"#1d4f8f");
+  g.fillStyle=oc;g.fillRect(0,0,W,H);
+  for(const poly of LAND){g.beginPath();poly.forEach(([lo,la],i)=>i?g.lineTo(X(lo),Y(la)):g.moveTo(X(lo),Y(la)));g.closePath();
+    const lg=g.createLinearGradient(0,Y(70),0,Y(-50));lg.addColorStop(0,"#7a9a55");lg.addColorStop(.35,"#4f9a3e");lg.addColorStop(.55,"#b59a5a");lg.addColorStop(.7,"#4f9a3e");lg.addColorStop(1,"#6f8f4a");
+    g.fillStyle=lg;g.fill();g.lineWidth=2;g.strokeStyle="#2f5f28";g.stroke();}
+  g.fillStyle="#eef4fb";g.fillRect(0,Y(-68),W,H-Y(-68));g.fillRect(0,0,W,Y(80));
+  // Equador e trópicos
+  g.strokeStyle="#ffd34d";g.lineWidth=5;g.setLineDash([24,14]);g.beginPath();g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.stroke();
+  g.strokeStyle="rgba(255,255,255,.35)";g.lineWidth=2;g.setLineDash([10,12]);for(const t of [23.44,-23.44]){g.beginPath();g.moveTo(0,Y(t));g.lineTo(W,Y(t));g.stroke();}
+  g.setLineDash([]);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
+}
+function moonTexture(){
+  const W=1024,H=512,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  g.fillStyle="#c9c3b4";g.fillRect(0,0,W,H);
+  // crateras pequenas aleatórias
+  for(let i=0;i<500;i++){const a=Math.sin(i*91.7)*1e4,b=Math.sin(i*17.3)*1e4,r=Math.sin(i*5.1)*1e4;const x=(a-Math.floor(a))*W,y=(b-Math.floor(b))*H,rr=1+(r-Math.floor(r))*6;
+    g.fillStyle="rgba(90,85,75,.18)";g.beginPath();g.arc(x,y,rr,0,7);g.fill();g.fillStyle="rgba(255,255,245,.12)";g.beginPath();g.arc(x-rr*.3,y-rr*.3,rr*.6,0,7);g.fill();}
+  const X=lo=>(0.25+lo/360)*W, Y=la=>(90-la)/180*H, sx=W/360, sy=H/180;
+  const MARIA=[[-16,33,20,15],[17,28,11,10],[31,8,13,10],[59,17,8,7],[51,-8,8,12],[35,-15,6,6],[-17,-21,12,9],[-57,15,18,28],[-39,-24,6,6],[0,56,32,5],[4,13,6,5],[-25,-10,9,7]];
+  g.fillStyle="#6f6a60";
+  for(const [lo,la,rx,ry] of MARIA){g.globalAlpha=.85;g.beginPath();g.ellipse(X(lo),Y(la),rx*sx,ry*sy,0,0,7);g.fill();}
+  g.globalAlpha=1;
+  // Tycho com raios
+  g.strokeStyle="rgba(255,255,250,.35)";g.lineWidth=2;for(let a=0;a<12;a++){g.beginPath();g.moveTo(X(-11),Y(-43));g.lineTo(X(-11)+Math.cos(a)*90,Y(-43)+Math.sin(a)*70);g.stroke();}
+  g.fillStyle="#fffdf3";g.beginPath();g.arc(X(-11),Y(-43),5,0,7);g.fill();
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function glowTexture(){const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");const gr=g.createRadialGradient(128,128,10,128,128,128);
+  gr.addColorStop(0,"rgba(255,220,140,1)");gr.addColorStop(.25,"rgba(255,190,90,.55)");gr.addColorStop(1,"rgba(255,170,60,0)");g.fillStyle=gr;g.fillRect(0,0,256,256);return new THREE.CanvasTexture(c);}
+
+/* ---------- objetos ---------- */
+// Terra: dia/noite e a sombra da Lua (eclipse solar), calculada com a geometria real
+const earthMat=new THREE.ShaderMaterial({uniforms:{map:{value:earthTexture()},lightDir:{value:V(1,0,0)},moonReal:{value:V(60,0,0)},sunAng:{value:0.00465}},
+  vertexShader:`varying vec2 vUv;varying vec3 vN;varying vec3 vP;void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.0);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform sampler2D map;uniform vec3 lightDir;uniform vec3 moonReal;uniform float sunAng;varying vec2 vUv;varying vec3 vN;varying vec3 vP;
+  void main(){vec3 c=texture2D(map,vUv).rgb;vec3 n=normalize(vN);vec3 L=normalize(lightDir);float d=dot(n,L);
+   float day=smoothstep(-0.06,0.10,d)*(0.45+0.55*max(d,0.0));
+   float cov=0.0;
+   if(d>-0.1){vec3 tm=moonReal-vP;float dm=length(tm);float m=0.2725/dm;float s=sunAng;float sep=acos(clamp(dot(tm/dm,L),-1.0,1.0));
+     if(sep<s+m){if(sep<=abs(s-m))cov=m>=s?1.0:(m*m)/(s*s);else cov=clamp((s+m-sep)/(2.0*min(s,m)),0.0,1.0)*min(1.0,(m*m)/(s*s));}}
+   vec3 col=c*(day*(1.0-cov)*1.15+0.05)+vec3(0.02,0.035,0.08)*(1.0-smoothstep(-0.2,0.05,d));
+   gl_FragColor=vec4(col,1.0);
+   #include <colorspace_fragment>
+  }`});
+const earth=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),earthMat);scene.add(earth);
+const atm=new THREE.Mesh(new THREE.SphereGeometry(1.035,64,48),new THREE.MeshBasicMaterial({color:0x6fb2ff,transparent:true,opacity:.10,side:THREE.BackSide}));scene.add(atm);
+const axis=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,2.9,8),new THREE.MeshBasicMaterial({color:0xcfd5e6}));scene.add(axis);
+const npTip=new THREE.Mesh(new THREE.ConeGeometry(0.045,0.12,12),new THREE.MeshBasicMaterial({color:0xcfd5e6}));npTip.position.y=1.5;scene.add(npTip);
+const spTip=new THREE.Mesh(new THREE.ConeGeometry(0.045,0.12,12),new THREE.MeshBasicMaterial({color:0xcfd5e6}));spTip.position.y=-1.5;spTip.rotation.x=Math.PI;scene.add(spTip);
+// Lua: terminador nítido + sombra da Terra (umbra e penumbra) com a geometria real do eclipse lunar
+const moonMat=new THREE.ShaderMaterial({uniforms:{map:{value:moonTexture()},lightDir:{value:V(1,0,0)},moonC:{value:V()},rmD:{value:0.5},kReal:{value:10},Ru:{value:0.72},Rp:{value:1.28}},
+  vertexShader:`varying vec2 vUv;varying vec3 vN;varying vec3 vP;void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.0);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform sampler2D map;uniform vec3 lightDir;uniform vec3 moonC;uniform float rmD;uniform float kReal;uniform float Ru;uniform float Rp;varying vec2 vUv;varying vec3 vN;varying vec3 vP;
+  void main(){vec3 c=texture2D(map,vUv).rgb;vec3 L=normalize(lightDir);float d=dot(normalize(vN),L);
+   float l=smoothstep(-0.02,0.16,d)*(0.8+0.2*d);
+   float pen=1.0,inU=0.0;vec3 ax=-L;
+   if(dot(moonC,ax)>0.0){vec3 lc=(vP-moonC)/rmD;vec3 cp=moonC-ax*dot(moonC,ax);vec3 lp=lc-ax*dot(lc,ax);
+     float r=length(cp*kReal+lp*0.2725);pen=smoothstep(Ru,Rp,r);inU=1.0-smoothstep(Ru-0.02,Ru+0.02,r);}
+   vec3 col=c*(l*1.45*(0.03+0.97*pen)+0.018)+c*vec3(0.62,0.2,0.08)*0.8*inU*l;
+   gl_FragColor=vec4(col,1.0);
+   #include <colorspace_fragment>
+  }`});
+const moon=new THREE.Mesh(new THREE.SphereGeometry(1,64,48),moonMat);scene.add(moon);
+const sun=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),new THREE.MeshBasicMaterial({color:0xffd27a}));scene.add(sun);
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));scene.add(glow);
+let stars;
+{const n=2200,p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=4000;const s=Math.sqrt(1-u*u);p[i*3]=r*s*Math.cos(a);p[i*3+1]=r*u;p[i*3+2]=r*s*Math.sin(a);}
+ const gg=new THREE.BufferGeometry();gg.setAttribute("position",new THREE.BufferAttribute(p,3));
+ stars=new THREE.Points(gg,new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,transparent:true,opacity:.85}));scene.add(stars);}
+// marcador de país: "chão", alfinete e seta de "para cima"
+function makeMarker(color){
+  const g=new THREE.Group();
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(0.34,48),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false}));
+  disc.rotation.x=-Math.PI/2;disc.position.y=0.015;
+  const rim=new THREE.Mesh(new THREE.RingGeometry(0.32,0.345,48),new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide}));rim.rotation.x=-Math.PI/2;rim.position.y=0.016;
+  const pin=new THREE.Mesh(new THREE.SphereGeometry(0.055,16,12),new THREE.MeshBasicMaterial({color:0xffffff}));pin.position.y=0.055;
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.026,0.026,0.62,14),new THREE.MeshBasicMaterial({color}));shaft.position.y=0.36;
+  const head=new THREE.Mesh(new THREE.ConeGeometry(0.085,0.2,20),new THREE.MeshBasicMaterial({color}));head.position.y=0.76;
+  g.add(disc,rim,pin,shaft,head);return g;
+}
+const mA=makeMarker(COL_A), mB=makeMarker(COL_B);earth.add(mA);earth.add(mB);
+function dashedLine(color,op=.85){const g=new THREE.BufferGeometry().setFromPoints([V(),V(1,0,0)]);return new THREE.Line(g,new THREE.LineDashedMaterial({color,dashSize:.16,gapSize:.1,transparent:true,opacity:op}));}
+const sightA=dashedLine(COL_A), sightB=dashedLine(COL_B);scene.add(sightA,sightB);
+const path=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineDashedMaterial({color:0x8a93ab,dashSize:.3,gapSize:.25,transparent:true,opacity:.55}));scene.add(path);
+const rays=new THREE.Group();scene.add(rays);
+for(let i=0;i<5;i++)rays.add(new THREE.ArrowHelper(V(1,0,0),V(),3,0xffb54a,0.5,0.28));
+const moonRay=new THREE.ArrowHelper(V(1,0,0),V(),1,0xffc95e,0.3,0.2);scene.add(moonRay);
+// cones de sombra: umbra (interna, escura) e penumbra (externa, clara)
+function coneMesh(color,op){const m=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,48,1,true),new THREE.MeshBasicMaterial({color,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide}));m.renderOrder=2;scene.add(m);return m;}
+function setCone(m,p0,p1,r0,r1){const dir=p1.clone().sub(p0),h=Math.max(dir.length(),1e-3);m.geometry.dispose();
+  m.geometry=new THREE.CylinderGeometry(Math.max(r1,0.003),Math.max(r0,0.003),h,48,1,true);
+  m.position.copy(p0.clone().add(p1).multiplyScalar(.5));m.quaternion.setFromUnitVectors(V(0,1,0),dir.normalize());}
+const ePen=coneMesh(0xa9b8e8,0.07), eUmb=coneMesh(0x6f5fd6,0.22), mPen=coneMesh(0xa9b8e8,0.10), mUmb=coneMesh(0x6f5fd6,0.34);
+let SHADOWS=true;
+
+/* ---------- nomes ---------- */
+const FLAGCODE={"Brasil":"BR","Estados Unidos":"US","Canadá":"CA","México":"MX","Cuba":"CU","Panamá":"PA","Colômbia":"CO","Venezuela":"VE","Equador":"EC","Peru":"PE","Bolívia":"BO","Chile":"CL","Argentina":"AR","Uruguai":"UY","Paraguai":"PY","Portugal":"PT","Espanha":"ES","França":"FR","Reino Unido":"GB","Irlanda":"IE","Itália":"IT","Alemanha":"DE","Países Baixos":"NL","Noruega":"NO","Islândia":"IS","Grécia":"GR","Rússia":"RU","Turquia":"TR","Egito":"EG","Marrocos":"MA","Nigéria":"NG","Quênia":"KE","Angola":"AO","Moçambique":"MZ","Cabo Verde":"CV","São Tomé e Príncipe":"ST","África do Sul":"ZA","Japão":"JP","China":"CN","Coreia do Sul":"KR","Índia":"IN","Singapura":"SG","Indonésia":"ID","Timor-Leste":"TL","Emirados Árabes":"AE","Israel":"IL","Austrália":"AU","Nova Zelândia":"NZ","Groenlândia":"GL","Antártida":"AQ"};
+const flag=c=>{const k=FLAGCODE[c];return k?String.fromCodePoint(...[...k].map(x=>0x1F1E6+x.charCodeAt(0)-65)):"📍";};
+function locA(){return S.loc;} function locB(){return S.cmp[0];}
+function nm(l,other){if(!l.country)return t("yourLoc");return l.country===other.country?shortCity(l):cName(l.country);}
+
+/* ---------- rótulos ---------- */
+const lblBox=document.getElementById("lbl3d");
+function mkLabel(cls=""){const d=document.createElement("div");d.className="l "+cls;lblBox.appendChild(d);return d;}
+const L={sun:mkLabel("sun"),earth:mkLabel(),moon:mkLabel("moon"),np:mkLabel("pole"),sp:mkLabel("pole"),a:mkLabel("flagl a"),b:mkLabel("flagl b"),light:mkLabel("sm sunl")};
+function staticLabels(){L.sun.innerHTML=t("l_sun");L.earth.innerHTML=t("l_earth");L.moon.innerHTML=t("l_moon");L.np.textContent=t("poleN");L.sp.textContent=t("poleS");L.light.innerHTML=t("l_light");
+  document.getElementById("k3real").textContent=REAL?t("realOn"):t("realOff");}
+
+/* ---------- estado e atualização ---------- */
+let ST=null, dragging=false, lastPath={ms:0,real:null}, mode="space", eclMsg=null;
+function placeMarker(m,loc){const la=loc.lat, lo=loc.lon, n=V(cos(la)*cos(lo),sin(la),-cos(la)*sin(lo));m.position.copy(n);m.quaternion.setFromUnitVectors(V(0,1,0),n);}
+const eyeWorld=m=>m.localToWorld(V(0,0.09,0));
+const tipWorld=m=>m.localToWorld(V(0,0.9,0));
+const upWorld=m=>m.getWorldPosition(V()).normalize();
+function upd(){
+  const ms=curMs(), b=bodies(ms), c=cfg(), e=eclipseAt(ms);
+  earth.rotation.y=gmst(b.JD)*RAD;
+  const sp=eqVec(b.s.ra,b.s.dec,c.ds), mp=eqVec(b.m.ra,b.m.dec,c.dm), sd=sp.clone().normalize();
+  const mReal=eqVec(b.m.ra,b.m.dec,e.DRe);
+  sun.position.copy(sp);sun.scale.setScalar(c.rs);glow.position.copy(sp);glow.scale.setScalar(c.rs*7);
+  moon.position.copy(mp);moon.scale.setScalar(c.rm);moon.lookAt(0,0,0);
+  const kR=e.DRe/c.dm, Ru=e.f2*e.DRe, Rp=e.f1*e.DRe;
+  moonMat.uniforms.lightDir.value.copy(sd);moonMat.uniforms.moonC.value.copy(mp);moonMat.uniforms.rmD.value=c.rm;
+  moonMat.uniforms.kReal.value=kR;moonMat.uniforms.Ru.value=Ru;moonMat.uniforms.Rp.value=Rp;
+  earthMat.uniforms.lightDir.value.copy(sd);earthMat.uniforms.moonReal.value.copy(mReal);earthMat.uniforms.sunAng.value=e.ss;
+  const A=locA(), B=locB();
+  placeMarker(mA,A);placeMarker(mB,B);
+  scene.updateMatrixWorld(true);
+  const stA=compute(ms,A.lat,A.lon), stB=compute(ms,B.lat,B.lon);
+  const opp=(A.lat>1.5&&B.lat<-1.5)||(A.lat<-1.5&&B.lat>1.5);
+  ST={ms,b,sp,mp,sd,stA,stB,opp,e};
+  for(const [line,m,st] of [[sightA,mA,stA],[sightB,mB,stB]]){
+    const h=eyeWorld(m);line.geometry.setFromPoints([h,mp.clone().sub(mp.clone().sub(h).normalize().multiplyScalar(c.rm*1.05))]);line.computeLineDistances();line.visible=st.mAlt>-0.3;}
+  if(Math.abs(ms-lastPath.ms)>6*3600000||lastPath.real!==REAL){
+    const pts=[];for(let i=-60;i<=60;i++){const bb=bodies(ms+i*6*3600000);pts.push(eqVec(bb.m.ra,bb.m.dec,c.dm));}
+    path.geometry.dispose();path.geometry=new THREE.BufferGeometry().setFromPoints(pts);path.computeLineDistances();
+    const ds=c.dm/30;path.material.dashSize=ds*.9;path.material.gapSize=ds*.7;lastPath={ms,real:REAL};}
+  const side=V(0,1,0).cross(sd).normalize(), upv=sd.clone().cross(side).normalize();
+  moonRay.position.copy(mp.clone().add(sd.clone().multiplyScalar(c.rm*3.2)));moonRay.setDirection(sd.clone().negate());moonRay.setLength(c.rm*1.8,c.rm*0.55,c.rm*0.34);
+  const ra=c.dm*0.55, base=sd.clone().multiplyScalar(c.dm*1.35);
+  rays.children.forEach((a,i)=>{const off=[[0,0],[1,0],[-1,0],[0,1],[0,-1]][i];const o=base.clone().add(side.clone().multiplyScalar(off[0]*ra)).add(upv.clone().multiplyScalar(off[1]*ra*.6));
+    a.position.copy(o);a.setDirection(sd.clone().negate());const len=REAL?c.dm*0.35:2.6;a.setLength(len,len*0.18,len*0.1);});
+  // sombras: cones da Terra (sempre) e da Lua (perto de um eclipse solar)
+  const ax=sd.clone().negate();
+  const cone=(m,Rr)=>{const rd=Rr/kR, k=(rd-1)/c.dm;let Lx=c.dm*1.25;if(k<0)Lx=Math.min(Lx,-1/k);setCone(m,V(),ax.clone().multiplyScalar(Lx),1,1+k*Lx);};
+  cone(eUmb,Ru);cone(ePen,Rp);
+  const Ds=e.ss>0?(696000/Math.tan(e.ss))/6378.14:23455;
+  const Tp=mReal.clone().sub(sd.clone().multiplyScalar(mReal.dot(sd)));
+  const moonCones=mp.dot(sd)>0&&Tp.length()<2.6;
+  if(moonCones){const x=e.DRe, ru=Math.abs(0.2725-x*(109.1-0.2725)/Ds), rp=0.2725+x*(109.1+0.2725)/Ds;
+    setCone(mUmb,mp,Tp,c.rm*0.98,Math.max(ru,0.012));setCone(mPen,mp,Tp,c.rm,rp);}
+  eUmb.visible=ePen.visible=SHADOWS;mUmb.visible=mPen.visible=SHADOWS&&moonCones&&mode!=="sun";
+  // textos
+  const nA=nm(A,B), nB=nm(B,A);
+  document.getElementById("camA").innerHTML=`<span class="fl">${flag(A.country)}</span> ${esc(nA)}`;
+  document.getElementById("camB").innerHTML=`<span class="fl">${flag(B.country)}</span> ${esc(nB)}`;
+  L.a.textContent=flag(A.country);L.b.textContent=flag(B.country);
+  L.a.title=locLabel(A);L.b.title=locLabel(B);
+  insetText("insA",A,B,stA);insetText("insB",B,A,stB);
+  document.getElementById("flipBadge").innerHTML=t(opp?"flipOpp":"flipSame",{A:esc(nA),B:esc(nB)});
+  const w=utcToWall(A,ms);
+  document.getElementById("hud3d").innerHTML=t("hud",{date:fmtDate(w.y,w.mo,w.d),time:`${pad(w.h)}:${pad(w.mi)}`,city:esc(shortCity(A)),phase:esc(phaseName(stA.elong)),p:fmtNum(stA.k*100)});
+  const et=eclipseText(ms,A), eb=document.getElementById("eclBadge");
+  const msg=eclMsg||(et?`${et.kind==="lunar"?"🌕":"☀️"} ${esc(et.txt)}`:"");
+  eb.innerHTML=msg;eb.classList.toggle("hidden",!msg);
+  {const f=document.getElementById("k3friend");const iv=String(CITIES.indexOf(B));if(f.value!==iv)f.value=iv;}
+  if(!dragging)document.getElementById("k3moon").value=Math.round(stA.elong);
+  document.getElementById("k3day").textContent=t("k3day",{d:fmtNum((ms-prevNewMoon(ms))/86400000,1)});
+  document.getElementById("k3play").textContent=S.playing?t("stop"):t("run");
+}
+function insetText(id,me,other,st){
+  const el=document.getElementById(id), up=st.mAlt>-0.3;
+  el.querySelector(".cap").innerHTML=`<span class="fl">${flag(me.country)}</span> ${esc(nm(me,other))}`;
+  el.querySelector(".msg").innerHTML=up?"":esc(t("belowHor"));
+}
+window.update3D=upd;
+window.relang3D=()=>{fr.innerHTML=cityOptions(locB());staticLabels();for(const id of ["k3sol","k3lun"])document.getElementById(id).disabled=false;upd();};
+
+/* ---------- câmera ---------- */
+const UPY=V(0,1,0);
+function quatLook(pos,target,up){const m=new THREE.Matrix4().lookAt(pos,target,up);return new THREE.Quaternion().setFromRotationMatrix(m);}
+function defaultView(){const c=cfg(),sd=ST.sd,perp=V(0,1,0).cross(sd).normalize();
+  const dir=perp.clone().add(sd.clone().multiplyScalar(-0.35)).add(V(0,0.55,0)).normalize();
+  return {pos:dir.multiplyScalar(REAL?c.dm*2.2:c.dm*1.9),target:V(0,0,0)};}
+let zoomZ=0;
+// vista do país: a câmera parte dos olhos de quem está ali, com o "para cima" do lugar, e aponta para a Lua
+function countryPose(m,z=zoomZ){
+  const c=cfg(), e=eyeWorld(m), Z=upWorld(m);
+  const md=ST.mp.clone().sub(e).normalize();
+  let h=md.clone().sub(Z.clone().multiplyScalar(md.dot(Z)));
+  if(h.length()<1e-3)h=UPY.clone().cross(Z);if(h.length()<1e-3)h=V(1,0,0);h.normalize();
+  const k=Math.pow(1-z,1.7), far=REAL?c.dm*0.6:c.dm*1.7;
+  const pos=e.clone().add(h.clone().multiplyScalar(-far*k)).add(Z.clone().multiplyScalar(far*0.5*k+0.02));
+  if(pos.length()<1.08)pos.setLength(1.08);
+  const dMoon=ST.mp.clone().sub(pos).normalize(), dMark=m.getWorldPosition(V()).sub(pos).normalize();
+  const moonAng=2*Math.atan(c.rm/pos.distanceTo(ST.mp))*DEG;
+  const w=Math.min(1,0.45+0.55*Math.pow(z,0.7));
+  const look=dMark.clone().lerp(dMoon,w).normalize();
+  const sep=Math.acos(clamp(dMoon.dot(dMark)))*DEG;
+  const tt=Math.pow(z,0.9);
+  let fov=(Math.min(105,sep+moonAng+22))*(1-tt)+Math.max(moonAng*1.55,0.3)*tt;
+  const am=Math.acos(clamp(look.dot(dMoon)))*DEG;
+  fov=Math.min(110,Math.max(fov,(am+moonAng*0.75)*2/0.88));
+  const target=pos.clone().add(look);
+  return {pos,quat:quatLook(pos,target,Z),fov,target};
+}
+// vista do Sol: olhando para a Terra a partir do Sol, mostrando onde está a Lua
+function sunPose(z=zoomZ){
+  const c=cfg(), far=REAL?c.dm*1.4:c.dm*2.4, near=2.6, dist=far+(near-far)*z;
+  const pos=ST.sd.clone().multiplyScalar(dist);
+  return {pos,quat:quatLook(pos,V(),UPY),fov:40,target:V()};
+}
+const tw={on:false};
+function flyTo(getPose,dur=1500,onEnd=null){tw.on=true;tw.t0=performance.now();tw.dur=dur;tw.p0=cam.position.clone();tw.q0=cam.quaternion.clone();tw.f0=cam.fov;tw.get=getPose;tw.end=onEnd;controls.enabled=false;}
+function stepTween(now){
+  if(!tw.on)return false;
+  let k=(now-tw.t0)/tw.dur;if(k>=1)k=1;
+  const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+  const goal=tw.get();
+  const d0=tw.p0.length(), d1=goal.pos.length();
+  const u0=tw.p0.clone().normalize(), u1=goal.pos.clone().normalize();
+  const qr=new THREE.Quaternion().setFromUnitVectors(u0,u1), qp=new THREE.Quaternion().slerp(qr,e);
+  const bump=Math.sin(Math.PI*e)*Math.min(6,Math.acos(clamp(u0.dot(u1)))*2.2);
+  cam.position.copy(u0.applyQuaternion(qp).multiplyScalar(d0+(d1-d0)*e+bump));
+  cam.quaternion.copy(tw.q0).slerp(goal.quat,e);
+  cam.fov=tw.f0+((goal.fov||45)-tw.f0)*e;
+  if(k>=1){tw.on=false;if(tw.end)tw.end(goal);}
+  return true;
+}
+function spacePose(v){return ()=>({pos:v.pos,quat:quatLook(v.pos,v.target,UPY),target:v.target,fov:45});}
+function goSpace(v){v=v||defaultView();flyTo(spacePose(v),1500,()=>{controls.target.copy(v.target);controls.enabled=true;controls.update();});}
+const poseFor=m=>m==="sun"?sunPose():countryPose(m==="a"?mA:mB);
+function setMode(m,opts={}){
+  const prev=mode;mode=m;
+  for(const b of document.querySelectorAll("#camBtns button[data-cam]"))b.classList.toggle("on",b.dataset.cam===m);
+  box.classList.toggle("country",m==="a"||m==="b");box.classList.toggle("sunmode",m==="sun");
+  if(m!=="space"){zoomZ=opts.zoom!=null?opts.zoom:0;syncZoom();}
+  applyVis();
+  if(m==="space"){if(!opts.noFly)goSpace(opts.view);}
+  else flyTo(()=>poseFor(m),(prev==="a"||prev==="b")&&prev!==m?2400:1800);
+  upd();
+}
+function applyVis(){
+  const ctry=mode==="a"||mode==="b";
+  document.getElementById("insA").classList.toggle("hidden",mode==="a");
+  document.getElementById("insB").classList.toggle("hidden",mode==="b");
+  document.getElementById("flipBadge").classList.toggle("hidden",mode!=="space");
+  document.getElementById("hud3d").classList.toggle("hidden",ctry);
+  document.getElementById("zoomBar").classList.toggle("hidden",mode==="space");
+}
+document.getElementById("camBtns").addEventListener("click",e=>{const b=e.target.closest("button[data-cam]");if(b)setMode(b.dataset.cam);});
+document.getElementById("btnFlip").onclick=()=>setMode(mode==="a"?"b":"a",{zoom:(mode==="a"||mode==="b")?zoomZ:0});
+const zr=document.getElementById("zoomR");
+function syncZoom(){zr.value=Math.round(zoomZ*100);}
+function setZoom(z){zoomZ=clamp(z,0,1);syncZoom();}
+zr.addEventListener("input",()=>{zoomZ=+zr.value/100;});
+document.getElementById("zIn").onclick=()=>setZoom(zoomZ+0.1);
+document.getElementById("zOut").onclick=()=>setZoom(zoomZ-0.1);
+for(const [id,z] of [["zNear",1],["zFar",0]])document.getElementById(id).onclick=()=>{const z0=zoomZ,t0=performance.now();
+  const go=n=>{const k=Math.min(1,(n-t0)/900);setZoom(z0+(z-z0)*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2));if(k<1)requestAnimationFrame(go);};requestAnimationFrame(go);};
+canvas.addEventListener("wheel",ev=>{if(mode==="space")return;ev.preventDefault();setZoom(zoomZ-ev.deltaY*0.0012);},{passive:false});
+
+/* ---------- controles ---------- */
+const moonR=document.getElementById("k3moon");
+moonR.addEventListener("pointerdown",()=>dragging=true);
+window.addEventListener("pointerup",()=>{if(dragging){dragging=false;upd();}});
+function gotoElong(E,minutes){
+  const ms=curMs(), start=prevNewMoon(ms);
+  const x=E<2?start:nextPhase(start,E);if(!x)return;
+  const w=utcToWall(S.loc,x);S.y=w.y;S.mo=w.mo;S.d=w.d;
+  if(minutes!=null)S.min=minutes;render(true);
+}
+moonR.addEventListener("input",()=>gotoElong(+moonR.value));
+document.getElementById("k3cres").onclick=()=>gotoElong(62,19*60+30);
+document.getElementById("k3full").onclick=()=>gotoElong(180,22*60);
+document.getElementById("k3wan").onclick=()=>gotoElong(285,5*60);
+document.getElementById("k3play").onclick=()=>{document.getElementById("btnPlay").click();upd();};
+const fr=document.getElementById("k3friend");
+fr.innerHTML=cityOptions(locB());
+fr.addEventListener("change",()=>{S.cmp[0]=CITIES[+fr.value];render(false);});
+document.getElementById("k3real").onclick=e=>{REAL=!REAL;e.target.textContent=REAL?t("realOn"):t("realOff");upd();if(mode==="space")goSpace();else setMode(mode,{zoom:zoomZ});};
+document.getElementById("k3shadow").onclick=e=>{SHADOWS=!SHADOWS;e.currentTarget.classList.toggle("on",SHADOWS);upd();};
+function lunarView(){const c=cfg(),sd=ST.sd;let perp=UPY.clone().cross(sd);if(perp.length()<1e-3)perp=V(1,0,0);perp.normalize();
+  const target=REAL?ST.mp.clone():ST.mp.clone().multiplyScalar(.62);
+  const pos=target.clone().add(perp.multiplyScalar(REAL?2.6:c.dm*1.15)).add(V(0,REAL?0.5:1.0,0));
+  setMode("space",{view:{pos,target}});}
+function jumpEclipse(kind){
+  const btn=document.getElementById(kind==="solar"?"k3sol":"k3lun");
+  btn.disabled=true;btn.textContent=t("searching");
+  setTimeout(()=>{
+    const r=findNextEclipse(curMs(),kind);
+    btn.disabled=false;btn.innerHTML=t(kind==="solar"?"nextSolar":"nextLunar");
+    if(!r){eclMsg=esc(t("noEcl"));upd();setTimeout(()=>{eclMsg=null;upd();},4000);return;}
+    setWallFromMs(r.ms);render(true);
+    if(kind==="solar")setMode("sun",{zoom:0.72});else lunarView();
+  },30);
+}
+document.getElementById("k3sol").onclick=()=>jumpEclipse("solar");
+document.getElementById("k3lun").onclick=()=>jumpEclipse("lunar");
+
+/* ---------- desenho ---------- */
+function skyClear(st){const [top,hor]=skyColors(st.sAlt);return new THREE.Color(st.sAlt>-6?hor:top).lerp(new THREE.Color(top),0.5);}
+function setEye(m){
+  const c=cfg(),e=eyeWorld(m),up=upWorld(m);
+  eye.position.copy(e);eye.up.copy(up);eye.lookAt(ST.mp);
+  const d=e.distanceTo(ST.mp), ang=2*Math.atan(c.rm/d)*DEG;
+  eye.fov=Math.max(ang*2.3,0.5);eye.updateProjectionMatrix();
+}
+const SHADOW_OBJS=()=>[eUmb,ePen,mUmb,mPen];
+function renderEye(m,st){
+  const vis=SHADOW_OBJS().map(o=>o.visible);
+  m.visible=false;sightA.visible=sightB.visible=path.visible=rays.visible=atm.visible=moonRay.visible=sun.visible=glow.visible=false;SHADOW_OBJS().forEach(o=>o.visible=false);
+  stars.visible=st.sAlt<-6;
+  setEye(m);
+  renderer.setClearColor(skyClear(st),1);renderer.clear();renderer.render(scene,eye);
+  m.visible=true;path.visible=rays.visible=atm.visible=stars.visible=moonRay.visible=sun.visible=glow.visible=true;SHADOW_OBJS().forEach((o,i)=>o.visible=vis[i]);
+  sightA.visible=ST.stA.mAlt>-0.3;sightB.visible=ST.stB.mAlt>-0.3;
+}
+const proj=v=>{const p=v.clone().project(cam);return {x:(p.x+1)/2*box.clientWidth,y:(1-p.y)/2*box.clientHeight,ok:p.z<1&&p.z>-1};};
+function putLabel(el,v,show=true,dy=0){const p=proj(v);if(!show||!p.ok){el.style.display="none";return;}el.style.display="";el.style.left=p.x+"px";el.style.top=(p.y+dy)+"px";}
+function labels(){
+  const c=cfg(), ctry=mode==="a"||mode==="b";
+  const epx=(1/cam.position.length())/Math.tan(cam.fov*RAD/2)*box.clientHeight/2;
+  putLabel(L.sun,ST.sp,true);
+  putLabel(L.earth,V(1,-0.8,0).normalize().applyQuaternion(cam.quaternion).multiplyScalar(1.45),!ctry&&epx>20);
+  {const up=V(0,1,0).applyQuaternion(cam.quaternion);
+   const mpx=c.rm/Math.max(0.01,cam.position.distanceTo(ST.mp))/Math.tan(cam.fov*RAD/2)*box.clientHeight/2;
+   putLabel(L.moon,ST.mp.clone().add(up.multiplyScalar(c.rm*1.25)),true,-Math.min(mpx*0.25,30)-14);}
+  const poles=(!ctry&&epx>30)||(ctry&&zoomZ<0.5);
+  putLabel(L.np,V(0,1.72,0),poles);putLabel(L.sp,V(0,-1.72,0),poles);
+  for(const [el,m,key] of [[L.a,mA,"a"],[L.b,mB,"b"]]){
+    const tp=tipWorld(m),n=upWorld(m);
+    const vis=(ctry&&mode===key)?zoomZ<=0.55:(n.dot(cam.position.clone().sub(m.getWorldPosition(V())).normalize())>-0.25&&epx>14&&(!ctry||zoomZ<0.6));
+    putLabel(el,tp.add(n.clone().multiplyScalar(0.18)),vis);
+  }
+  putLabel(L.light,rays.children[0].position,mode==="space",-14);
+}
+let visible=true;
+new IntersectionObserver(es=>{visible=es[0].isIntersecting;},{threshold:0.01}).observe(box);
+function resize(){const w=box.clientWidth,h=box.clientHeight;const cv=renderer.domElement;
+  if(cv.width!==Math.floor(w*renderer.getPixelRatio())||cv.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
+  const ctry=box.classList.contains("country");
+  const s=Math.round(ctry?Math.min(190,w<600?w*0.34:w*0.2,h*0.32):Math.min(190,w<600?w*0.36:w*0.22,h*0.32));box.style.setProperty("--s",s+"px");}
+function freeRect(W,H){
+  const zb=document.getElementById("zoomBar"), sz=parseFloat(getComputedStyle(box).getPropertyValue("--s"))||180;
+  if(W<600)return {left:8,right:W-8,top:8,bottom:H-Math.max(sz,zb.offsetHeight)-24};
+  return {left:8,right:W-sz-28,top:8,bottom:H-zb.offsetHeight-22};
+}
+function frame(now){
+  requestAnimationFrame(frame);
+  if(!visible||!ST)return;
+  resize();
+  const W=box.clientWidth,H=box.clientHeight;
+  cam.aspect=W/H;
+  const tweening=stepTween(now);
+  const ctry=mode==="a"||mode==="b";
+  if(!tweening){
+    if(mode==="space"){cam.fov=45;if(controls.enabled)controls.update();}
+    else {const p=poseFor(mode);cam.position.copy(p.pos);cam.quaternion.copy(p.quat);cam.fov=p.fov;}
+  }
+  if(ctry){const r=freeRect(W,H),rh=Math.max(120,r.bottom-r.top),rcx=(r.left+r.right)/2,rcy=(r.top+r.bottom)/2;
+    cam.fov=Math.min(150,2*Math.atan(Math.tan(cam.fov*RAD/2)*H/rh)*DEG);cam.setViewOffset(W,H,W/2-rcx,H/2-rcy,W,H);}
+  else cam.clearViewOffset();
+  cam.updateProjectionMatrix();
+  renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);
+  const me=mode==="a"?mA:mB, st=mode==="a"?ST.stA:ST.stB;
+  const skyMix=ctry&&!tweening?clamp((zoomZ-0.45)/0.35,0,1):0;
+  const ownHide=ctry&&zoomZ>0.55;
+  if(ownHide)me.visible=false;
+  if(ctry){(mode==="a"?sightB:sightA).visible=false;if(ownHide)(mode==="a"?sightA:sightB).visible=false;}
+  if(skyMix>0){stars.visible=st.sAlt<-6||skyMix<0.6;atm.visible=skyMix<0.5;sun.visible=glow.visible=skyMix<0.5;}
+  if(mode==="sun"){rays.visible=false;}
+  renderer.setClearColor(new THREE.Color(0x03050c).lerp(skyClear(st),skyMix),1);renderer.clear();renderer.render(scene,cam);
+  me.visible=true;stars.visible=true;atm.visible=true;sun.visible=glow.visible=true;rays.visible=true;
+  sightA.visible=ST.stA.mAlt>-0.3;sightB.visible=ST.stB.mAlt>-0.3;
+  labels();
+  for(const [id,m,s2] of [["insA",mA,ST.stA],["insB",mB,ST.stB]]){
+    const el=document.getElementById(id);if(el.classList.contains("hidden"))continue;
+    const s=el.offsetWidth-6, x=el.offsetLeft+3, y=el.offsetTop+3;
+    eye.aspect=1;renderer.setViewport(x,H-y-s,s,s);renderer.setScissor(x,H-y-s,s,s);renderer.setScissorTest(true);
+    renderEye(m,s2);renderer.setScissorTest(false);
+  }
+}
+staticLabels();
+upd();
+{const v=defaultView();cam.position.copy(v.pos);controls.target.copy(v.target);controls.update();}
+applyVis();
+document.getElementById("load3d").remove();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
