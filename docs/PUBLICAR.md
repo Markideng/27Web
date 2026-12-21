@@ -9,7 +9,7 @@ O site novo fica no repositório **Markideng/27web**. O site atual (currículo) 
 1. Abra **github.com/Markideng/27web → Settings → Pages**.
 2. Em **Build and deployment → Source**, escolha **GitHub Actions**.
 3. Abra a aba **Actions**. O fluxo **Deploy** roda sozinho a cada envio para a `main` (ou clique em **Run workflow**).
-4. Quando ficar verde, a prévia está em **https://markideng.github.io/27web/**.
+4. Quando ficar verde, a prévia está em **https://markideng.github.io/27Web/**.
    - Inglês: `/27web/` · Português: `/27web/pt/`.
 5. Confira a lista da Parte 3.
 
@@ -67,7 +67,7 @@ Depois de editar: envie para a `main`. O site se atualiza sozinho em 1 ou 2 minu
 
 ```bash
 npm install
-npm run dev        # abre em http://localhost:4321/27web/
+npm run dev        # abre em http://localhost:4321/27Web/
 npm test           # confere as contas do Índice com os números do livro
 npm run build      # gera a pasta dist/
 ```

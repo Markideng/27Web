@@ -1,11 +1,11 @@
 // Configuração do site. SITE_URL e SITE_BASE vêm do workflow (variáveis do repositório).
-// Prévia:  SITE_URL=https://markideng.github.io  SITE_BASE=/27web
+// Prévia:  SITE_URL=https://markideng.github.io  SITE_BASE=/27Web
 // Domínio: SITE_URL=https://markideng.com         SITE_BASE=/
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 const site = process.env.SITE_URL || 'https://markideng.github.io';
-const base = process.env.SITE_BASE || '/27web';
+const base = process.env.SITE_BASE || '/27Web';
 
 export default defineConfig({
   site,

@@ -2,13 +2,13 @@
 
 Site do livro **Eu, Dis or Valia** — *The spectrum of Value in human decisions* — de Marki Deng Schatzmann. Em inglês, com versão em português.
 
-- Prévia: https://markideng.github.io/27web/
+- Prévia: https://markideng.github.io/27Web/
 - Como publicar e trocar o domínio: [docs/PUBLICAR.md](docs/PUBLICAR.md)
 - Para editar links, termos e projetos: `src/data/site.ts`
 
 ```bash
 npm install
-npm run dev     # http://localhost:4321/27web/
+npm run dev     # http://localhost:4321/27Web/
 npm test
 npm run build
 ```
