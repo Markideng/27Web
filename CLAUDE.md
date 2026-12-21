@@ -64,3 +64,8 @@ Inglês na raiz (`/`), português em `/pt/`, mesmos caminhos. Termos: EN "Valia 
 - [x] Fases da Lua copiado para `public/projects/moon-phases/`.
 - [x] ValiaMatrix copiado para `public/projects/valia-matrix/` (fonte: `Markideng/Projects`, pasta ValiaMatrix); é a ferramenta da página `/tools/matriz/` (decisão de 21/12/2026). A cópia aceita `?lang=pt|en`.
 - [ ] Troca de domínio até 30/12 (`docs/PUBLICAR.md`, Parte 2).
+- [ ] Segurança, a fazer pelo autor (auditoria de 21/12/2026):
+  - DNS no registrador: TXT `_github-pages-challenge-Markideng` (verificar o domínio no GitHub Pages), TXT `_dmarc` (`v=DMARC1; p=none; rua=mailto:markideng@markideng.com`), CAA.
+  - GitHub: verificação em duas etapas na conta, "Enforce HTTPS" no Pages, proteção da `main`, alertas do Dependabot e secret scanning ligados.
+  - Formulário: ao publicar `docs/contact-form.gs`, usar "Nova versão" da implantação existente (a URL não muda) e colar a URL em `CONTACT_ENDPOINT`.
+  - Site antigo (`Markideng/web`): aplicar `limpeza-site-antigo.patch` com `git am --keep-cr` (ou dar acesso de escrita ao app Claude nesse repositório).

@@ -1,6 +1,7 @@
 # Atualizações automáticas: o Dependabot abre um pull request quando há versão nova.
 # Os pacotes do site (npm) e as ações do deploy (github-actions) são verificados toda semana.
-# Os testes e o build rodam no PR; você só precisa aceitar.
+# Cada PR é só uma proposta: ao aceitar, o deploy roda os testes e o build antes de publicar.
+# Se falharem, o site continua na versão anterior.
 version: 2
 updates:
   - package-ecosystem: npm
