@@ -86,7 +86,7 @@ const C = en ? {
         </div>
 
         <figure class="card stage">
-          <svg id="r-svg" viewBox="0 0 900 265" role="img" aria-labelledby="r-out"></svg>
+          <svg id="r-svg" viewBox="0 0 1060 265" role="img" aria-labelledby="r-out"></svg>
           <p id="r-out" class="out" aria-live="polite"></p>
           <p id="r-extra" class="extra"></p>
           <p id="r-exnote" class="small muted" hidden>{C.exNote}</p>
@@ -110,18 +110,27 @@ const C = en ? {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let angNow = 0, angTo = 0, ballNow = 0, ballTo = 0, raf = 0;
   let beamG: SVGGElement | null = null, ballG: SVGGElement | null = null;
+  // colunas: [Disvalia, Euvalia], fração de 0 a 1 da referência
+  const COL = { top: 46, h: 168, w: 34 };
+  let colNow = [0, 0], colTo = [0, 0];
+  let colRects: (SVGRectElement | null)[] = [null, null];
   function paint() {
-    if (beamG) beamG.setAttribute('transform', `rotate(${angNow.toFixed(3)} 450 150)`);
+    colRects.forEach((r, i) => {
+      if (!r) return; const hh = COL.h * colNow[i];
+      r.setAttribute('y', (COL.top + COL.h - hh).toFixed(2)); r.setAttribute('height', hh.toFixed(2));
+    });
+    if (beamG) beamG.setAttribute('transform', `rotate(${angNow.toFixed(3)} 530 150)`);
     if (ballG) ballG.setAttribute('transform', `translate(${ballNow.toFixed(2)} 0)`);
   }
   function tick() {
     const k = 0.09;
     angNow += (angTo - angNow) * k; ballNow += (ballTo - ballNow) * k;
+    colNow = colNow.map((v, i) => v + (colTo[i] - v) * k);
     paint();
-    if (Math.abs(angTo - angNow) > 0.01 || Math.abs(ballTo - ballNow) > 0.2) raf = requestAnimationFrame(tick); else raf = 0;
+    if (Math.abs(angTo - angNow) > 0.01 || Math.abs(ballTo - ballNow) > 0.2 || colNow.some((v, i) => Math.abs(colTo[i] - v) > 0.002)) raf = requestAnimationFrame(tick); else raf = 0;
   }
   function animate() {
-    if (reduce) { angNow = angTo; ballNow = ballTo; paint(); return; }
+    if (reduce) { angNow = angTo; ballNow = ballTo; colNow = [...colTo]; paint(); return; }
     if (!raf) raf = requestAnimationFrame(tick);
   }
 
@@ -132,7 +141,7 @@ const C = en ? {
     const unit = $<HTMLInputElement>('r-unit').value;
     const out = $('r-out'), extra = $('r-extra');
     const ns = 'http://www.w3.org/2000/svg';
-    svg.innerHTML = ''; beamG = null; ballG = null;
+    svg.innerHTML = ''; beamG = null; ballG = null; colRects = [null, null]; colTo = [0, 0];
     const el = (tag: string, attrs: Record<string, string | number>, text?: string, parent: Element = svg) => {
       const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, String(attrs[k]));
       if (text !== undefined) e.textContent = text; parent.appendChild(e); return e;
@@ -144,16 +153,29 @@ const C = en ? {
       <radialGradient id="ball-dis" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ffc2bc"/><stop offset=".45" stop-color="#e5534b"/><stop offset="1" stop-color="#7d1f19"/></radialGradient>
       <radialGradient id="ball-val" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff1c9"/><stop offset=".45" stop-color="#f0c66a"/><stop offset="1" stop-color="#8a6420"/></radialGradient>
       <radialGradient id="ball-eu" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#c9f7de"/><stop offset=".45" stop-color="#3fbf7f"/><stop offset="1" stop-color="#145c39"/></radialGradient>
-      <radialGradient id="ball-past" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#d6e0e3"/><stop offset="1" stop-color="#5c6c71"/></radialGradient>
+      <radialGradient id="ball-past" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#8a979b"/></radialGradient>
       <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="6"/></filter>
-      <linearGradient id="post" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a4b50"/><stop offset="1" stop-color="#1d2a2e"/></linearGradient>`;
+      <linearGradient id="post" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f2f4f4"/><stop offset="1" stop-color="#9aa8ac"/></linearGradient>
+      <linearGradient id="col-dis" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#7d1f19"/><stop offset="1" stop-color="#e5534b"/></linearGradient>
+      <linearGradient id="col-eu" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#145c39"/><stop offset="1" stop-color="#3fbf7f"/></linearGradient>`;
 
     // base e fulcro (fixos)
-    const cx = 450, cy = 150, half = 380, th = 14, R = 15;
+    const cx = 530, cy = 150, half = 380, th = 14, R = 15;
     el('ellipse', { cx, cy: 238, rx: 170, ry: 9, fill: 'rgba(0,0,0,.35)' });
-    el('path', { d: `M ${cx} ${cy + 6} L ${cx - 46} 236 L ${cx + 46} 236 Z`, fill: 'url(#post)', stroke: '#4d6066', 'stroke-width': 1.5 });
-    el('text', { x: 40, y: 254, fill: '#8ea2a8', 'font-size': 13 }, `← ${T.worse}`);
-    el('text', { x: 860, y: 254, 'text-anchor': 'end', fill: '#8ea2a8', 'font-size': 13 }, `${T.better} →`);
+    el('path', { d: `M ${cx} ${cy + 6} L ${cx - 46} 236 L ${cx + 46} 236 Z`, fill: 'url(#post)', stroke: '#ffffff', 'stroke-width': 1.5 });
+    el('text', { x: 120, y: 254, fill: '#8ea2a8', 'font-size': 13 }, `← ${T.worse}`);
+    el('text', { x: 940, y: 254, 'text-anchor': 'end', fill: '#8ea2a8', 'font-size': 13 }, `${T.better} →`);
+
+    // colunas laterais: quanto o resultado se afastou da referência (0 a 100% dela)
+    const colX = [18, 1060 - 18 - COL.w], colLbl = [T.zones.dis, T.zones.eu], colClr = ['#ef8b80', '#6fd3a6'];
+    const colTxt: SVGTextElement[] = [];
+    colX.forEach((x, i) => {
+      el('text', { x: x + COL.w / 2, y: COL.top - 12, 'text-anchor': 'middle', fill: colClr[i], 'font-size': 13, 'font-weight': 700 }, colLbl[i]);
+      el('rect', { x, y: COL.top, width: COL.w, height: COL.h, rx: 8, fill: 'rgba(255,255,255,.04)', stroke: 'rgba(236,223,196,.28)' });
+      colRects[i] = el('rect', { x: x + 3, y: COL.top + COL.h, width: COL.w - 6, height: 0, rx: 5, fill: `url(#col-${i ? 'eu' : 'dis'})` }) as SVGRectElement;
+      for (const q of [0.25, 0.5, 0.75]) el('line', { x1: x, x2: x + 7, y1: COL.top + COL.h * (1 - q), y2: COL.top + COL.h * (1 - q), stroke: 'rgba(236,223,196,.35)' });
+      colTxt[i] = el('text', { x: x + COL.w / 2, y: COL.top + COL.h + 20, 'text-anchor': 'middle', fill: '#8ea2a8', 'font-size': 13, 'font-weight': 700 }, '—') as SVGTextElement;
+    });
 
     if (!Number.isFinite(valia)) {
       el('text', { x: cx, y: 70, 'text-anchor': 'middle', fill: '#8ea2a8', 'font-size': 18 }, T.msg.missing);
@@ -182,8 +204,8 @@ const C = en ? {
     const by = cy - th / 2 - R;
     if (hasPast && Number.isFinite(past)) {
       const px = cx + X(past);
-      el('circle', { cx: px, cy: by, r: R, fill: 'url(#ball-past)', opacity: .55, stroke: '#8ea2a8', 'stroke-dasharray': '4 3' }, undefined, g);
-      el('text', { x: px, y: by - R - 8, 'text-anchor': 'middle', fill: '#8ea2a8', 'font-size': 13, 'font-weight': 700 }, `${T.pastShort} ${fmt(past)}`, g);
+      el('circle', { cx: px, cy: by, r: R, fill: 'url(#ball-past)', opacity: .85, stroke: '#ffffff', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, undefined, g);
+      el('text', { x: px, y: by - R - 8, 'text-anchor': 'middle', fill: '#d9e0e2', 'font-size': 13, 'font-weight': 700 }, `${T.pastShort} ${fmt(past)}`, g);
     }
     if (!Number.isFinite(res)) { out.textContent = T.msg.missing; extra.textContent = ''; angTo = 0; animate(); return; }
 
@@ -203,6 +225,17 @@ const C = en ? {
     ballTo = X(res);
     const beyond = zone === 'val' ? 0 : (Math.abs(d(res)) - tol) / span;
     angTo = zone === 'val' ? 0 : Math.sign(d(res)) * (5 + Math.min(1, beyond) * 9);
+    // coluna: distância à Valia em % da referência (cheia = 100% ou mais)
+    if (zone !== 'val') {
+      const i = zone === 'dis' ? 0 : 1;
+      const gap = Math.abs(res - valia);
+      colTo[i] = valia !== 0 ? Math.min(1, gap / Math.abs(valia)) : Math.min(1, gap / span);
+      const pct = valia !== 0 ? ` · ${fmt((gap / Math.abs(valia)) * 100)}%` : '';
+      colTxt[i].textContent = `${zone === 'dis' ? '−' : '+'}${fmt(gap)}${unit ? ' ' + unit : ''}`;
+      colTxt[i].setAttribute('fill', col);
+      const sub = el('text', { x: colX[i] + COL.w / 2, y: COL.top + COL.h + 36, 'text-anchor': 'middle', fill: col, 'font-size': 12 }, pct.replace(' · ', ''));
+      if (!pct) sub.remove();
+    } else colTxt.forEach((t) => { t.textContent = '0'; t.setAttribute('fill', '#f0c66a'); });
     paint(); animate();
 
     out.textContent = T.msg[zone];
