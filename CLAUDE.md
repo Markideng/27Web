@@ -20,7 +20,7 @@ Links do autor apontam para a empresa: LinkedIn `linkedin.com/company/markideng/
 
 ## Idiomas
 
-Inglês na raiz (`/`), português em `/pt/`, mesmos caminhos. Termos: EN "Matriz Valia" e "Valia Index"; PT "Matriz Valia" e "Índice Valia" (decisão do autor de 21/12/2026). Ficam em `TERMS`, em `src/data/site.ts`.
+Inglês na raiz (`/`), português em `/pt/`, mesmos caminhos. Termos: EN "Valia Matrix" e "Valia Index"; PT "Matriz Valia" e "Índice Valia" (decisões do autor de 21/12/2026; "Matrix" no inglês). Ficam em `TERMS`, em `src/data/site.ts`.
 
 ## Onde está cada coisa
 

@@ -8,9 +8,9 @@ export const AUTHOR = 'Marki Deng Schatzmann';
 export const IMPRINT = 'Markideng';
 export const YEAR = 2026;
 
-/** Termos autorais. EN: decisão do autor de 21/12/2026 ("Matriz" e "Index"). */
+/** Termos autorais. EN: "Valia Matrix" e "Valia Index" (decisões do autor de 21/12/2026). */
 export const TERMS = {
-  en: { matriz: 'Matriz Valia', index: 'Valia Index', method: 'Valia Method' },
+  en: { matriz: 'Valia Matrix', index: 'Valia Index', method: 'Valia Method' },
   pt: { matriz: 'Matriz Valia', index: 'Índice Valia', method: 'Método Valia' },
 } as const;
 
