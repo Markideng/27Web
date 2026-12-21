@@ -17,24 +17,25 @@ O `markideng.com` continua mostrando o site antigo enquanto isso.
 
 ---
 
-## Parte 2 — Trocar o domínio (até 30/12)
+## Parte 2 — Trocar o domínio para www.markideng.com (até 30/12)
 
-Um domínio só pode estar num repositório por vez. Faça na ordem.
+O site já se ajusta sozinho ao endereço: o build lê o domínio das configurações do Pages.
+Não precisa criar variáveis. Um domínio só pode estar num repositório por vez, então faça na ordem.
 
-1. **Markideng/web → Settings → Pages → Custom domain → Remove.**
-   O GitHub apaga o arquivo `CNAME` desse repositório. O `index.html` e as imagens não mudam.
-   O site antigo passa a abrir em **https://markideng.github.io/web/**.
-2. **Markideng/27web → Settings → Secrets and variables → Actions → aba Variables → New repository variable.** Crie duas:
-   - `SITE_URL` = `https://markideng.com`
-   - `SITE_BASE` = `/`
-3. **Markideng/27web → Settings → Pages → Custom domain:** digite `markideng.com` e clique **Save**. Espere a verificação de DNS ficar verde.
-4. **Markideng/27web → Actions → Deploy → Run workflow** (para gerar o site com o endereço novo).
-5. Quando o certificado sair (pode levar alguns minutos), marque **Enforce HTTPS** em Settings → Pages.
-6. Teste: `markideng.com`, `markideng.com/pt/`, `markideng.github.io/web/`.
+1. **Conferir o DNS** (no painel onde o domínio markideng.com foi registrado):
+   - `www` → registro **CNAME** apontando para `markideng.github.io`
+   - raiz (`@`) → registros **A** para `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   Se os dois já existem, não mexa em nada.
+2. **Markideng/web → Settings → Pages → Custom domain → Remove.**
+   O site antigo continua inteiro em **https://markideng.github.io/web/** (sem link a partir do site novo).
+3. **Markideng/27Web → Settings → Pages → Custom domain:** digite `www.markideng.com` → **Save**.
+   Espere o "DNS check successful" ficar verde. O GitHub passa a mandar `markideng.com` para `www.markideng.com`.
+4. **Markideng/27Web → Actions → Deploy → Run workflow → Run workflow.**
+   Em 1 ou 2 minutos o site é gerado com o endereço novo.
+5. Quando o certificado sair (minutos, às vezes até 1 hora), marque **Enforce HTTPS** em Settings → Pages.
+6. Teste: `https://www.markideng.com`, `https://markideng.com` (deve ir para o www), `https://www.markideng.com/pt/` e `https://markideng.github.io/web/`.
 
-DNS: não mexa. Os registros atuais já apontam para o GitHub.
-
-**Para desfazer:** remova o domínio do 27web, apague as duas variáveis e devolva `markideng.com` ao repositório `web` (Settings → Pages → Custom domain).
+**Para desfazer:** apague o domínio no 27Web, devolva `markideng.com` ao repositório `web` e rode o Deploy de novo.
 
 ---
 

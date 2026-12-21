@@ -33,7 +33,7 @@ Inglês na raiz (`/`), português em `/pt/`, mesmos caminhos. Termos: EN "Matriz
 | `src/views/*.astro` | Páginas (uma view serve EN e PT) |
 | `src/pages/` e `src/pages/pt/` | Rotas finas que chamam as views |
 | `src/components/` | Cabeçalho, rodapé, botões de compra, livro 3D, carrossel 3D |
-| `.github/workflows/deploy.yml` | Build e publicação; `SITE_URL` e `SITE_BASE` vêm das variáveis do repositório |
+| `.github/workflows/deploy.yml` | Build e publicação; o endereço vem das configurações do Pages (`configure-pages`); variáveis `SITE_URL`/`SITE_BASE` têm prioridade |
 | `docs/PUBLICAR.md` | Passo a passo da prévia e da troca de domínio |
 | `docs/contact-form.gs` | Google Apps Script do formulário de contato |
 
