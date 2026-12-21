@@ -96,6 +96,20 @@ export const PROJECTS = [
     },
     tags: ['Process', 'BPMN'],
   },
+  {
+    slug: 'valia-matrix',
+    // Cópia local em public/projects/valia-matrix/ (fonte: Markideng/Projects, pasta ValiaMatrix).
+    url: '/projects/valia-matrix/',
+    en: {
+      name: 'Valia Matrix Board',
+      blurb: 'Interactive board for the Valia Matrix: spheres as columns, scale from +5 to −5, draggable cards, Backlog, JSON save and PDF export.',
+    },
+    pt: {
+      name: 'Quadro da Matriz Valia',
+      blurb: 'Quadro interativo da Matriz Valia: esferas nas colunas, escala de +5 a −5, cartões arrastáveis, Backlog, salvar em JSON e exportar PDF.',
+    },
+    tags: ['Valia Matrix', 'Board'],
+  },
 ];
 
 /**
