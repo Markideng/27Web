@@ -1,0 +1,59 @@
+---
+import type { Lang } from '../data/site';
+import { lp, u } from '../lib/url';
+
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
+const nav = {
+  en: [['/book/', 'Book'], ['/tools/', 'Tools'], ['/projects/', 'Projects'], ['/about/', 'About']],
+  pt: [['/book/', 'Livro'], ['/tools/', 'Ferramentas'], ['/projects/', 'Projetos'], ['/about/', 'Autor']],
+}[lang];
+const buy = lang === 'en' ? 'Buy the book' : 'Comprar o livro';
+const isActive = (p: string) => path.startsWith(p);
+---
+<header class="site">
+  <div class="wrap bar">
+    <a class="logo" href={lp(lang, '/')} aria-label="Markideng — home">
+      <span class="logo__mark" aria-hidden="true">◆</span> Markideng
+    </a>
+    <nav aria-label={lang === 'en' ? 'Main' : 'Principal'}>
+      <ul>
+        {nav.map(([p, label]) => (
+          <li><a href={lp(lang, p)} aria-current={isActive(p) ? 'page' : undefined}>{label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="right">
+      <div class="lang" role="group" aria-label={lang === 'en' ? 'Language' : 'Idioma'}>
+        <a href={u(path)} hreflang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+        <a href={u(`/pt${path}`)} hreflang="pt-BR" aria-current={lang === 'pt' ? 'true' : undefined}>PT</a>
+      </div>
+      <a class="btn buy" href={`${lp(lang, '/book/')}#buy`}>{buy}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  header.site {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(7, 19, 24, 0.82); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--ink-3);
+  }
+  .bar { display: flex; align-items: center; gap: 1.5rem; min-height: 64px; }
+  .logo { font-family: var(--font-display); font-size: 1.35rem; letter-spacing: 0.04em; color: var(--cream); text-decoration: none; text-transform: uppercase; }
+  .logo__mark { color: var(--gold); font-size: 0.9em; }
+  nav ul { list-style: none; display: flex; gap: 1.25rem; margin: 0; padding: 0; }
+  nav a { color: var(--text); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+  nav a[aria-current='page'], nav a:hover { color: var(--gold-2); }
+  .right { margin-left: auto; display: flex; align-items: center; gap: 1rem; }
+  .lang { display: flex; border: 1px solid var(--ink-3); border-radius: 999px; overflow: hidden; }
+  .lang a { padding: 0.3rem 0.65rem; font-size: 0.8rem; font-weight: 700; color: var(--muted); text-decoration: none; }
+  .lang a[aria-current='true'] { background: var(--ink-3); color: var(--cream); }
+  .buy { padding: 0.55em 1em; font-size: 0.9rem; }
+  @media (max-width: 860px) {
+    .bar { flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0.5rem 0; }
+    nav { order: 3; width: 100%; overflow-x: auto; }
+    nav ul { gap: 1rem; }
+    .buy { padding: 0.45em 0.85em; font-size: 0.82rem; }
+  }
+</style>

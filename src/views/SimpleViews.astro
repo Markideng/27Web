@@ -1,0 +1,106 @@
+---
+// Páginas curtas: ferramentas (índice), projetos e privacidade.
+import Base from '../layouts/Base.astro';
+import { ICONS } from '../components/icons';
+import { PROJECTS, TERMS, type Lang } from '../data/site';
+import { lp } from '../lib/url';
+
+interface Props { lang: Lang; page: 'tools' | 'projects' | 'privacy' }
+const { lang, page } = Astro.props;
+const T = TERMS[lang];
+const en = lang === 'en';
+
+const tools = [
+  { href: '/tools/ruler/', icon: ICONS.ruler, name: en ? 'Valia ruler' : 'Régua Valia', ch: en ? 'Chapter 7' : 'Capítulo 7',
+    text: en ? 'Declare a reference and see whether a result is Disvalia, Valia or Euvalia — even when it improved on the past.' : 'Declare uma referência e veja se o resultado é Disvalia, Valia ou Euvalia — mesmo quando melhorou em relação ao passado.' },
+  { href: '/tools/matriz/', icon: ICONS.matriz, name: T.matriz, ch: en ? 'Chapter 16' : 'Capítulo 16',
+    text: en ? 'One column per sphere, +5 to −5, the Disvalia in the same column and the −5 limit that stops everything. Signed and dated.' : 'Uma coluna por esfera, de +5 a −5, a Disvalia na mesma coluna e o limite −5 que interrompe tudo. Assinada e datada.' },
+  { href: '/tools/valia-index/', icon: ICONS.index, name: T.index, ch: en ? 'Chapter 17 and Appendix B' : 'Capítulo 17 e Apêndice B',
+    text: en ? 'Market, internal and function phases, each braked between 0 and 2, read before the single number.' : 'As fases de mercado, interna e de função, cada uma com freio entre 0 e 2, lidas antes do número único.' },
+];
+
+const meta = {
+  tools: { path: '/tools/', title: en ? 'Valia tools' : 'Ferramentas Valia', desc: en ? 'Free tools from the book: the Valia ruler, the Matriz Valia and the Valia Index calculator.' : 'Ferramentas gratuitas do livro: a régua Valia, a Matriz Valia e a calculadora do Índice Valia.' },
+  projects: { path: '/projects/', title: en ? 'Projects' : 'Projetos', desc: en ? 'Simulators and software built by Marki Deng Schatzmann.' : 'Simuladores e softwares criados por Marki Deng Schatzmann.' },
+  privacy: { path: '/privacy/', title: en ? 'Privacy' : 'Privacidade', desc: en ? 'What this site collects and why.' : 'O que este site coleta e por quê.' },
+}[page];
+---
+<Base lang={lang} path={meta.path} title={meta.title} description={meta.desc}>
+  <section class="section">
+    <div class="wrap">
+      <h1>{meta.title}</h1>
+
+      {page === 'tools' && (
+        <>
+          <p class="lead">{en ? 'The ideas of the book, working in your browser. Nothing you type leaves your device.' : 'As ideias do livro funcionando no navegador. Nada do que você digita sai do seu aparelho.'}</p>
+          <div class="grid grid--3" style="margin-top:2rem">
+            {tools.map((t) => (
+              <a class="card tool" href={lp(lang, t.href)}>
+                <span class="ticon" set:html={t.icon} />
+                <h3>{t.name}</h3>
+                <p class="small muted">{t.ch}</p>
+                <p>{t.text}</p>
+              </a>
+            ))}
+          </div>
+          <p class="note" style="margin-top:2rem">{en ? 'The author’s proposal, not yet validated in the field. It guides the conversation; it does not decide for you.' : 'Proposta do autor, ainda não validada em campo. Orienta a conversa; não decide por você.'}</p>
+        </>
+      )}
+
+      {page === 'projects' && (
+        <>
+          <p class="lead">{en ? 'Besides the book, the author builds small tools and simulators. Some of them:' : 'Além do livro, o autor cria ferramentas e simuladores. Alguns deles:'}</p>
+          <div class="grid grid--2" style="margin-top:2rem">
+            {PROJECTS.map((p) => (
+              <article class="card">
+                <p class="small muted">{p.tags.join(' · ')}</p>
+                <h3>{p[lang].name}</h3>
+                <p>{p[lang].blurb}</p>
+                {p.url
+                  ? <a class="btn btn--ghost" href={p.url} target="_blank" rel="noopener">{en ? 'Open' : 'Abrir'} →</a>
+                  : <span class="btn btn--ghost" aria-disabled="true">{en ? 'Coming soon' : 'Em breve'}</span>}
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+
+      {page === 'privacy' && (
+        <div class="prose">
+          {en ? (
+            <>
+              <p>This site uses no cookies and no advertising trackers.</p>
+              <h3>Tools</h3>
+              <p>What you type in the ruler, the Matriz Valia and the Valia Index stays in your browser. When you press “Save”, it is kept in your browser’s local storage, on your device only. Clearing the browser data erases it.</p>
+              <h3>Contact form</h3>
+              <p>If you send a message, your name, email, organization (optional) and message are stored only to answer you. Ask for deletion at any time through LinkedIn.</p>
+              <h3>External links</h3>
+              <p>Store buttons take you to Amazon and other bookstores, which have their own privacy policies.</p>
+              <p class="small muted">Brazilian General Data Protection Law (LGPD, Law 13,709/2018).</p>
+            </>
+          ) : (
+            <>
+              <p>Este site não usa cookies nem rastreadores de publicidade.</p>
+              <h3>Ferramentas</h3>
+              <p>O que você digita na régua, na Matriz Valia e no Índice Valia fica no seu navegador. Ao apertar “Salvar”, os dados ficam guardados no armazenamento local do navegador, só no seu aparelho. Limpar os dados do navegador apaga tudo.</p>
+              <h3>Formulário de contato</h3>
+              <p>Se você enviar uma mensagem, seu nome, e-mail, organização (opcional) e mensagem ficam guardados só para responder a você. Peça a exclusão a qualquer momento pelo LinkedIn.</p>
+              <h3>Links externos</h3>
+              <p>Os botões de compra levam à Amazon e a outras livrarias, que têm as próprias políticas de privacidade.</p>
+              <p class="small muted">Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).</p>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tool { text-decoration: none; color: var(--text); transition: border-color .2s, transform .2s; }
+  .tool:hover { border-color: var(--gold); transform: translateY(-2px); color: var(--text); }
+  .ticon { display: block; width: 42px; height: 42px; color: var(--gold); margin-bottom: 0.75rem; }
+  .ticon :global(svg) { width: 100%; height: 100%; }
+  .prose { max-width: 720px; }
+  .prose h3 { margin-top: 1.8rem; }
+</style>

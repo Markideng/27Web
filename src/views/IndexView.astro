@@ -1,0 +1,277 @@
+---
+import Base from '../layouts/Base.astro';
+import { TERMS, type Lang } from '../data/site';
+import { lp } from '../lib/url';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const name = TERMS[lang].index;
+const C = en ? {
+  desc: 'Calculate the Valia Index from Eu, Dis or Valia: market, internal and function phases, braked between 0 and 2, read before one number.',
+  lead: 'A number to start the conversation, not to end it. Three phases, each a ratio worth 1 at the reference, braked between 0 and 2. Read the three before the Index.',
+  gate: 'Before anything: is any item of this decision on row −5 of a Matriz Valia?', gateYes: 'Yes — it is on row −5', gateStop: 'Stop. A limit does not enter the Index: it interrupts the evaluation. Resolve the −5 first.',
+  use: 'Include this phase',
+  p1: 'Phase 1 · Market — who wants it', p1h: 'Fraction of success of the project against the declared reference (0.5, a tie, if there is no other). Same base on both sides.',
+  a: 'a — project success (0 to 1)', b: 'b — reference success (0 to 1)', diff: 'Difference a − b',
+  p2: 'Phase 2 · Internal — what it yields', p2h: 'The project’s return against the minimum the company requires, declared before (e.g. IRR ÷ hurdle rate, or CAGR ÷ hurdle rate). Same base.',
+  r: 'r — project return (% per year)', rmin: 'r min — minimum required (% per year)',
+  p3: 'Phase 3 · Function — what it delivers', p3h: 'How much the functions are worth together (target cost) over what they cost — cost already including the reserve for named risks — compared with the same ratio at the reference.',
+  W: 'W — functions’ worth (target cost)', Cc: 'C — cost, with risk reserve', W0: 'W₀ — worth at the reference', C0: 'C₀ — cost at the reference',
+  vector: 'Vector — read first', product: 'Product of the phases (0 to 8)', index: name, x: 'ratio', below: 'Disvalia', tie: 'Valia (tie)', above: 'Euvalia sought',
+  belowNote: (p: string) => `${p} is below 1: someone, by name, must say whether they accept the loss.`,
+  hidesNote: 'The Index is above 1, but a phase is below it. The aggregate must not hide that phase.',
+  sens: 'Sensitivity: vary each reference ±20%', sensRange: 'Index range', unstable: 'The range crosses 1: the result is unstable and should not be presented as a conclusion.', stable: 'The range stays on the same side of 1.',
+  err: { range: 'Check the values: out of range.', negative: 'Negative return: translate it (declared) or keep it out of the Index (Appendix B).', 'zero-ref': 'The minimum return must be greater than zero.', missing: 'Fill in all values.' },
+  civ: 'Diagnosis by function (value index calculation)', civh: 'Function by function: importance for the customer (%) ÷ share of the cost (%). Below 1, the function costs more than it is worth. It shows where to act; it does not enter the Index.',
+  fn: 'Function', imp: 'Importance %', cost: 'Cost %', iv: 'IV', add: 'Add function', total: 'Total', sumWarn: 'Each column should add up to 100%.',
+  example: 'Load the Chapter 17 example', exNote: 'Chapter 17 example: 1.40 × 1.20 × 0.96 = 1.61; cube root = 1.17.',
+  note: 'The author’s proposal, not yet validated in the field. Appendix B of the book has the technical notes.', chapter: 'This is Chapter 17 of the book.', buy: 'See the book',
+  fnEx: ['Clip to a pocket', 'Resist a fall', 'Stand out'],
+} : {
+  desc: 'Calcule o Índice Valia de Eu, Dis ou Valia: fases de mercado, interna e de função, com freio entre 0 e 2, lidas antes de um número.',
+  lead: 'Um número para começar a conversa, não para encerrá-la. Três fases, cada uma uma razão que vale 1 na referência, com freio entre 0 e 2. Leia as três antes do Índice.',
+  gate: 'Antes de tudo: algum item desta decisão está na linha −5 de uma Matriz Valia?', gateYes: 'Sim — está na linha −5', gateStop: 'Pare. Limite não entra no Índice: interrompe a avaliação. Resolva o −5 primeiro.',
+  use: 'Incluir esta fase',
+  p1: 'Fase 1 · Mercado — quem quer', p1h: 'Fração de sucesso do projeto contra a referência declarada (0,5, o empate, na falta de outra). Mesma base dos dois lados.',
+  a: 'a — sucesso do projeto (0 a 1)', b: 'b — sucesso da referência (0 a 1)', diff: 'Diferença a − b',
+  p2: 'Fase 2 · Interna — o que rende', p2h: 'O retorno do projeto contra o mínimo que a empresa exige, declarado antes (ex.: TIR ÷ TMA ou CAGR ÷ TMA). Mesma base.',
+  r: 'r — retorno do projeto (% ao ano)', rmin: 'r mín — retorno mínimo exigido (% ao ano)',
+  p3: 'Fase 3 · Função — o que entrega', p3h: 'Quanto as funções valem juntas (custo-alvo) sobre quanto custam — custo já com a reserva para os riscos nomeados —, comparado com a mesma conta na referência.',
+  W: 'W — valor das funções (custo-alvo)', Cc: 'C — custo, com reserva de risco', W0: 'W₀ — valor na referência', C0: 'C₀ — custo na referência',
+  vector: 'Vetor — leia primeiro', product: 'Produto das fases (0 a 8)', index: name, x: 'razão', below: 'Disvalia', tie: 'Valia (empate)', above: 'Euvalia buscada',
+  belowNote: (p: string) => `${p} está abaixo de 1: alguém, com nome, diz se aceita a perda.`,
+  hidesNote: 'O Índice passou de 1, mas uma fase ficou abaixo. O agregado não pode esconder essa fase.',
+  sens: 'Sensibilidade: variar cada referência em ±20%', sensRange: 'Faixa do Índice', unstable: 'A faixa cruza o 1: o resultado é instável e não deve ser apresentado como conclusão.', stable: 'A faixa fica do mesmo lado do 1.',
+  err: { range: 'Confira os valores: fora da faixa.', negative: 'Retorno negativo: translade (declarando) ou deixe fora do Índice (Apêndice B).', 'zero-ref': 'O retorno mínimo precisa ser maior que zero.', missing: 'Preencha todos os valores.' },
+  civ: 'Diagnóstico por função (cálculo do índice de valor)', civh: 'Função por função: importância para o cliente (%) ÷ parte do custo (%). Abaixo de 1, a função custa mais do que vale. Mostra onde mexer; não entra no Índice.',
+  fn: 'Função', imp: 'Importância %', cost: 'Custo %', iv: 'IV', add: 'Adicionar função', total: 'Total', sumWarn: 'Cada coluna deve somar 100%.',
+  example: 'Carregar o exemplo do Capítulo 17', exNote: 'Exemplo do Capítulo 17: 1,40 × 1,20 × 0,96 = 1,61; raiz cúbica = 1,17.',
+  note: 'Proposta do autor, ainda não validada em campo. O Apêndice B do livro traz as notas técnicas.', chapter: 'Este é o Capítulo 17 do livro.', buy: 'Ver o livro',
+  fnEx: ['Prender no bolso', 'Resistir à queda', 'Diferenciar-se'],
+};
+const T = { ...C, belowTpl: C.belowNote('{p}'), belowNote: undefined, lang: en ? 'en' : 'pt-BR' };
+---
+<Base lang={lang} path="/tools/valia-index/" title={name} description={C.desc}>
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow no-print"><a href={lp(lang, '/tools/')}>{en ? 'Tools' : 'Ferramentas'}</a></p>
+      <h1>{name}</h1>
+      <p class="lead">{C.lead}</p>
+
+      <div class="index-app" data-t={JSON.stringify(T)}>
+        <div class="gate card">
+          <p><strong>{C.gate}</strong></p>
+          <label class="check"><input type="checkbox" id="i-gate" /> {C.gateYes}</label>
+          <p id="i-stop" class="stop" hidden>⛔ {C.gateStop}</p>
+        </div>
+
+        <div class="layout" id="i-body">
+          <div>
+            <fieldset data-phase="market">
+              <legend>{C.p1}</legend>
+              <label class="check use"><input type="checkbox" data-use="market" checked /> {C.use}</label>
+              <p class="small muted">{C.p1h}</p>
+              <div class="g2">
+                <div><label for="i-a">{C.a}</label><input id="i-a" type="number" step="0.01" min="0" max="1" /></div>
+                <div><label for="i-b">{C.b}</label><input id="i-b" type="number" step="0.01" min="0" max="1" value="0.5" /></div>
+              </div>
+            </fieldset>
+            <fieldset data-phase="internal">
+              <legend>{C.p2}</legend>
+              <label class="check use"><input type="checkbox" data-use="internal" checked /> {C.use}</label>
+              <p class="small muted">{C.p2h}</p>
+              <div class="g2">
+                <div><label for="i-r">{C.r}</label><input id="i-r" type="number" step="any" /></div>
+                <div><label for="i-rmin">{C.rmin}</label><input id="i-rmin" type="number" step="any" /></div>
+              </div>
+            </fieldset>
+            <fieldset data-phase="function">
+              <legend>{C.p3}</legend>
+              <label class="check use"><input type="checkbox" data-use="function" checked /> {C.use}</label>
+              <p class="small muted">{C.p3h}</p>
+              <div class="g2">
+                <div><label for="i-W">{C.W}</label><input id="i-W" type="number" step="any" /></div>
+                <div><label for="i-C">{C.Cc}</label><input id="i-C" type="number" step="any" /></div>
+                <div><label for="i-W0">{C.W0}</label><input id="i-W0" type="number" step="any" /></div>
+                <div><label for="i-C0">{C.C0}</label><input id="i-C0" type="number" step="any" /></div>
+              </div>
+            </fieldset>
+            <div class="btn-row no-print">
+              <button class="btn btn--ghost" type="button" id="i-ex">{C.example}</button>
+            </div>
+            <p id="i-exnote" class="small muted" hidden>{C.exNote}</p>
+          </div>
+
+          <aside class="result card" aria-live="polite">
+            <p class="eyebrow">{C.vector}</p>
+            <ol class="vector" id="i-vector"></ol>
+            <div class="agg">
+              <p class="small muted">{C.product}: <strong id="i-product">—</strong></p>
+              <p class="idx-label">{C.index}</p>
+              <p class="idx" id="i-index">—</p>
+              <p class="idx-read" id="i-read"></p>
+            </div>
+            <ul class="notes" id="i-notes"></ul>
+            <button class="btn btn--ghost sens-btn no-print" type="button" id="i-sens">{C.sens}</button>
+            <p id="i-sensout" class="small"></p>
+          </aside>
+        </div>
+
+        <section class="civ card">
+          <h2 class="h3">{C.civ}</h2>
+          <p class="small muted">{C.civh}</p>
+          <div class="table-wrap">
+            <table id="i-civ">
+              <thead><tr><th>{C.fn}</th><th>{C.imp}</th><th>{C.cost}</th><th>{C.iv}</th><th></th></tr></thead>
+              <tbody></tbody>
+              <tfoot><tr><th>{C.total}</th><td id="i-simp"></td><td id="i-scost"></td><td></td><td></td></tr></tfoot>
+            </table>
+          </div>
+          <p id="i-civwarn" class="small warnline"></p>
+          <button class="btn btn--ghost no-print" type="button" id="i-addfn">+ {C.add}</button>
+        </section>
+      </div>
+
+      <p class="note" style="margin-top:2rem">{C.note} {C.chapter} <a href={lp(lang, '/book/')}>{C.buy} →</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { computeIndex, sensitivity, reading, functionValueIndex, type IndexInputs, type PhaseKey } from '../lib/valia';
+  const app = document.querySelector<HTMLElement>('.index-app')!;
+  const T = JSON.parse(app.dataset.t!);
+  const loc = T.lang;
+  const f2 = (v: number) => (Number.isFinite(v) ? v.toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '∞');
+  const $ = (id: string) => document.getElementById(id)!;
+  const val = (id: string) => { const s = ($(id) as HTMLInputElement).value; return s === '' ? NaN : Number(s); };
+  const NAMES: Record<PhaseKey, string> = { market: 'P1', internal: 'P2', function: 'P3' };
+
+  function inputs(): IndexInputs {
+    const use = { market: false, internal: false, function: false } as Record<PhaseKey, boolean>;
+    app.querySelectorAll<HTMLInputElement>('input[data-use]').forEach((c) => { use[c.dataset.use as PhaseKey] = c.checked; });
+    return { use, a: val('i-a'), b: val('i-b'), r: val('i-r'), rmin: val('i-rmin'), W: val('i-W'), C: val('i-C'), W0: val('i-W0'), C0: val('i-C0') };
+  }
+
+  function run() {
+    const stop = ($('i-gate') as HTMLInputElement).checked;
+    $('i-stop').hidden = !stop; $('i-body').classList.toggle('blocked', stop);
+    app.querySelectorAll<HTMLFieldSetElement>('fieldset[data-phase]').forEach((fs) => {
+      const on = (fs.querySelector('input[data-use]') as HTMLInputElement).checked; fs.classList.toggle('off', !on);
+    });
+    const vec = $('i-vector'), notes = $('i-notes');
+    vec.innerHTML = ''; notes.innerHTML = ''; $('i-sensout').textContent = '';
+    if (stop) { $('i-product').textContent = '—'; $('i-index').textContent = '—'; $('i-read').textContent = ''; return; }
+    const i = inputs();
+    const res = computeIndex(i);
+    const below: string[] = [];
+    (Object.keys(res.phases) as PhaseKey[]).forEach((k) => {
+      const p = res.phases[k]!;
+      const li = document.createElement('li');
+      if (!p.ok) { li.className = 'err'; li.innerHTML = `<span class="pn">${NAMES[k]}</span><span>${T.err[p.error!]}</span>`; }
+      else {
+        const r = reading(p.P!);
+        if (r === 'below') below.push(NAMES[k]);
+        li.className = r;
+        li.innerHTML = `<span class="pn">${NAMES[k]}</span><span class="pv">${f2(p.P!)}</span><span class="pr">${T[r]}</span><span class="px small muted">${T.x} ${f2(p.x!)}${k === 'market' ? ` · ${T.diff} ${f2(p.diff!)}` : ''}</span>`;
+      }
+      vec.appendChild(li);
+    });
+    if (!res.ok) { $('i-product').textContent = '—'; $('i-index').textContent = '—'; $('i-read').textContent = ''; return; }
+    $('i-product').textContent = f2(res.product!);
+    $('i-index').textContent = f2(res.index!);
+    const r = reading(res.index!);
+    $('i-read').textContent = T[r]; $('i-read').className = `idx-read ${r}`; $('i-index').className = `idx ${r}`;
+    below.forEach((p) => { const li = document.createElement('li'); li.textContent = T.belowTpl.replace('{p}', p); notes.appendChild(li); });
+    if (below.length && res.index! > 1) { const li = document.createElement('li'); li.textContent = T.hidesNote; notes.appendChild(li); }
+  }
+
+  $('i-sens').addEventListener('click', () => {
+    const s = sensitivity(inputs()); const out = $('i-sensout');
+    if (!s) { out.textContent = T.err.missing; return; }
+    const crosses = s.min < 1 && s.max > 1;
+    out.innerHTML = `<strong>${T.sensRange}: ${f2(s.min)} – ${f2(s.max)}</strong><br>${crosses ? T.unstable : T.stable}`;
+    out.className = `small ${crosses ? 'below' : ''}`;
+  });
+
+  // Diagnóstico por função (CIV)
+  const tbody = document.querySelector('#i-civ tbody')!;
+  const addRow = (fn = '', imp = '', cost = '') => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input class="fn" value="${fn}" aria-label="${T.fn}"></td><td><input class="imp" type="number" step="any" value="${imp}" aria-label="${T.imp}"></td><td><input class="cost" type="number" step="any" value="${cost}" aria-label="${T.cost}"></td><td class="iv">—</td><td><button type="button" class="x" aria-label="×">×</button></td>`;
+    tbody.appendChild(tr); civ();
+  };
+  function civ() {
+    let si = 0, sc = 0, filled = false;
+    tbody.querySelectorAll('tr').forEach((tr) => {
+      const ri = (tr.querySelector('.imp') as HTMLInputElement).value, rc = (tr.querySelector('.cost') as HTMLInputElement).value;
+      if (ri !== '' || rc !== '') filled = true;
+      const imp = Number(ri), cost = Number(rc);
+      si += imp || 0; sc += cost || 0;
+      const iv = ri === '' || rc === '' ? NaN : functionValueIndex(imp, cost); const cell = tr.querySelector('.iv')!;
+      cell.textContent = Number.isFinite(iv) ? f2(iv) : '—'; cell.className = `iv ${Number.isFinite(iv) ? reading(iv) : ''}`;
+    });
+    $('i-simp').textContent = filled ? `${f2(si)}%` : '—'; $('i-scost').textContent = filled ? `${f2(sc)}%` : '—';
+    const off = filled && (Math.abs(si - 100) > 0.5 || Math.abs(sc - 100) > 0.5);
+    $('i-civwarn').textContent = off ? T.sumWarn : '';
+  }
+  tbody.addEventListener('input', civ);
+  tbody.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button.x'); if (b) { b.closest('tr')!.remove(); civ(); } });
+  $('i-addfn').addEventListener('click', () => addRow());
+
+  app.addEventListener('input', (e) => { if (!(e.target as HTMLElement).closest('#i-civ')) { $('i-exnote').hidden = true; run(); } });
+  app.addEventListener('change', (e) => { if (!(e.target as HTMLElement).closest('#i-civ')) run(); });
+  $('i-ex').addEventListener('click', () => {
+    const set = (id: string, v: string) => { ($(id) as HTMLInputElement).value = v; };
+    set('i-a', '0.7'); set('i-b', '0.5'); set('i-r', '18'); set('i-rmin', '12');
+    set('i-W', '0.11'); set('i-C', '0.12'); set('i-W0', '0.10'); set('i-C0', '0.10');
+    app.querySelectorAll<HTMLInputElement>('input[data-use]').forEach((c) => (c.checked = true));
+    run(); $('i-exnote').hidden = false;
+  });
+  // linhas de exemplo do diagnóstico (a caneta do Capítulo 17), sem números: o leitor preenche
+  T.fnEx.forEach((f: string) => addRow(f));
+  ($('i-ex') as HTMLButtonElement).click();
+</script>
+
+<style>
+  .gate { margin: 2rem 0 1.25rem; }
+  .gate p { margin: 0 0 0.5rem; }
+  .check { display: flex; gap: 0.45rem; align-items: center; color: var(--text); font-size: 0.95rem; margin: 0; }
+  .use { margin-bottom: 0.5rem; }
+  .stop { color: var(--disvalia); font-weight: 700; margin: 0.6rem 0 0; }
+  .layout { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.25rem; align-items: start; }
+  .layout.blocked { opacity: 0.35; pointer-events: none; }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+  fieldset.off > :not(legend):not(.use) { opacity: 0.4; }
+  .result { position: sticky; top: 90px; }
+  .vector { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; }
+  .vector :global(li) { display: grid; grid-template-columns: 2.6rem 4.2rem 1fr; gap: 0.2rem 0.6rem; align-items: baseline; padding: 0.55rem 0.7rem; border-radius: 10px; background: var(--ink); border-left: 4px solid var(--ink-3); }
+  .vector :global(li.below) { border-left-color: var(--disvalia); }
+  .vector :global(li.above) { border-left-color: var(--euvalia); }
+  .vector :global(li.tie) { border-left-color: var(--gold); }
+  .vector :global(li.err) { border-left-color: var(--disvalia); grid-template-columns: 2.6rem 1fr; color: var(--disvalia); }
+  .vector :global(.pn) { font-weight: 800; color: var(--cream); }
+  .vector :global(.pv) { font-family: var(--font-display); font-size: 1.5rem; color: var(--cream); }
+  .vector :global(.px) { grid-column: 2 / -1; }
+  .agg { border-top: 1px solid var(--ink-3); padding-top: 1rem; }
+  .idx-label { margin: 0; font-weight: 700; color: var(--cream); }
+  .idx { font-family: var(--font-display); font-size: 4rem; line-height: 1; margin: 0.2rem 0; color: var(--cream); }
+  .idx.below, .idx-read.below, :global(.below) { color: var(--disvalia); }
+  .idx.above, .idx-read.above { color: var(--euvalia); }
+  .idx.tie, .idx-read.tie { color: var(--gold-2); }
+  .idx-read { font-weight: 700; }
+  .notes { padding-left: 1.1rem; margin: 1rem 0; color: var(--cream); font-size: 0.92rem; }
+  .sens-btn { padding: 0.5em 0.9em; font-size: 0.86rem; }
+  .civ { margin-top: 1.5rem; }
+  .h3 { font-family: var(--font-body); font-size: 1.2rem; font-weight: 700; text-transform: none; }
+  .table-wrap { overflow-x: auto; }
+  #i-civ { width: 100%; border-collapse: collapse; min-width: 520px; }
+  #i-civ :global(th), #i-civ :global(td) { padding: 0.35rem; text-align: left; border-bottom: 1px solid var(--ink-3); }
+  #i-civ :global(.iv) { font-weight: 800; width: 5rem; }
+  #i-civ :global(.iv.above) { color: var(--euvalia); }
+  #i-civ :global(.x) { background: none; border: 1px solid var(--ink-3); color: var(--muted); border-radius: 8px; cursor: pointer; padding: 0.2rem 0.6rem; }
+  .warnline { color: var(--disvalia); }
+  .eyebrow a { color: var(--cyan); text-decoration: none; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .result { position: static; } }
+</style>

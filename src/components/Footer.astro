@@ -1,0 +1,23 @@
+---
+import { AUTHOR, IMPRINT, LINKS, YEAR, type Lang } from '../data/site';
+import { lp } from '../lib/url';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<footer class="site">
+  <div class="wrap row">
+    <p>© {YEAR} {AUTHOR} · <span class="gold">{IMPRINT}</span></p>
+    <ul>
+      <li><a href={lp(lang, '/privacy/')}>{lang === 'en' ? 'Privacy' : 'Privacidade'}</a></li>
+      <li><a href={LINKS.linkedin} rel="me noopener" target="_blank">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+<style>
+  footer.site { border-top: 1px solid var(--ink-3); padding: 2rem 0 3.5rem; font-size: 0.9rem; color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; }
+  .row p { margin: 0; }
+  ul { list-style: none; display: flex; gap: 1.25rem; margin: 0; padding: 0; }
+  a { color: var(--muted); }
+  a:hover { color: var(--cream); }
+</style>

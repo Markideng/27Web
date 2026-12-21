@@ -1,0 +1,160 @@
+---
+// Carrossel 3D: o visitante gira e escolhe. Sem JS ou com movimento reduzido, vira grade.
+import type { Lang } from '../data/site';
+export interface ChooserItem { href: string; title: string; text: string; icon: string; cta: string }
+interface Props { lang: Lang; items: ChooserItem[] }
+const { lang, items } = Astro.props;
+const L = lang === 'en'
+  ? { prev: 'Previous', next: 'Next', hint: 'Drag, swipe or use the arrows to choose', region: 'Choose where to go' }
+  : { prev: 'Anterior', next: 'Próximo', hint: 'Arraste, deslize ou use as setas para escolher', region: 'Escolha para onde ir' };
+---
+<div class="chooser" role="region" aria-label={L.region} aria-roledescription="carousel">
+  <div class="viewport" tabindex="0" aria-describedby="chooser-hint">
+    <ul class="ring">
+      {[...items, ...items].map((it, i) => (
+        <li class={i < items.length ? 'slot' : 'slot dup'} data-i={i} aria-hidden={i < items.length ? undefined : 'true'}>
+          <a class="choice" href={it.href}>
+            <span class="icon" aria-hidden="true" set:html={it.icon} />
+            <span class="choice__title">{it.title}</span>
+            <span class="choice__text">{it.text}</span>
+            <span class="choice__cta">{it.cta} →</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="controls no-print">
+    <button type="button" class="ctl prev" aria-label={L.prev}>‹</button>
+    <div class="dots" aria-hidden="true">{items.map(() => <span />)}</div>
+    <button type="button" class="ctl next" aria-label={L.next}>›</button>
+  </div>
+  <p id="chooser-hint" class="hint small muted">{L.hint}</p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.chooser').forEach((root) => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return; // fica como grade
+    const viewport = root.querySelector<HTMLElement>('.viewport')!;
+    const ring = root.querySelector<HTMLElement>('.ring')!;
+    const slots = Array.from(root.querySelectorAll<HTMLElement>('.slot'));
+    const dots = Array.from(root.querySelectorAll<HTMLElement>('.dots span'));
+    const n = slots.length;          // 8 posições no anel (os 4 cartões duas vezes)
+    const real = dots.length;        // 4 cartões reais
+    const step = 360 / n;
+    root.classList.add('is-3d');
+
+    let index = 0;        // cartão da frente (pode passar de n; usamos módulo)
+    let angle = 0;        // ângulo atual do anel
+    let dragging = false, startX = 0, startAngle = 0, moved = 0;
+    let auto: number | undefined;
+
+    const radius = () => {
+      const w = slots[0].offsetWidth;
+      return Math.round((w / 2) / Math.tan(Math.PI / n) + w * 0.12);
+    };
+    const layout = () => {
+      const r = radius();
+      slots.forEach((s, i) => { s.style.transform = `rotateY(${i * step}deg) translateZ(${r}px)`; });
+      ring.style.setProperty('--r', `${r}px`);
+      render();
+    };
+    const mod = (a: number) => ((a % n) + n) % n;
+    const render = () => {
+      ring.style.transform = `translateZ(calc(var(--r) * -1)) rotateY(${angle}deg)`;
+      const front = mod(index);
+      slots.forEach((s, i) => {
+        const isFront = i === front;
+        s.classList.toggle('front', isFront);
+        s.setAttribute('aria-hidden', String(!isFront));
+        s.querySelector('a')!.tabIndex = isFront ? 0 : -1;
+      });
+      dots.forEach((d, i) => d.classList.toggle('on', i === front % real));
+    };
+    const go = (to: number) => { index = to; angle = -index * step; render(); };
+    const stopAuto = () => { if (auto) { clearInterval(auto); auto = undefined; } };
+
+    root.querySelector('.prev')!.addEventListener('click', () => { stopAuto(); go(index - 1); });
+    root.querySelector('.next')!.addEventListener('click', () => { stopAuto(); go(index + 1); });
+    viewport.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { stopAuto(); go(index - 1); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { stopAuto(); go(index + 1); e.preventDefault(); }
+    });
+
+    // Clique num cartão de lado: gira até ele em vez de navegar.
+    slots.forEach((s, i) => s.querySelector('a')!.addEventListener('click', (e) => {
+      if (moved > 6) { e.preventDefault(); return; }
+      if (i !== mod(index)) {
+        e.preventDefault(); stopAuto();
+        const diff = ((i - mod(index) + n + n / 2) % n) - n / 2;
+        go(index + diff);
+      }
+    }));
+
+    viewport.addEventListener('pointerdown', (e) => {
+      dragging = true; moved = 0; startX = e.clientX; startAngle = angle; stopAuto();
+      ring.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX; moved = Math.abs(dx);
+      angle = startAngle + dx * 0.35;
+      ring.style.transform = `translateZ(calc(var(--r) * -1)) rotateY(${angle}deg)`;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!dragging) return;
+      dragging = false; ring.classList.remove('dragging');
+      go(Math.round(-angle / step));
+      setTimeout(() => { moved = 0; }, 0);
+    });
+
+    // Giro automático lento, que para no mouse, no foco ou na primeira interação.
+    const startAuto = () => { if (!auto) auto = window.setInterval(() => go(index + 1), 4500); };
+    root.addEventListener('mouseenter', stopAuto);
+    root.addEventListener('focusin', stopAuto);
+    startAuto();
+
+    window.addEventListener('resize', layout);
+    layout();
+  });
+</script>
+
+<style>
+  .chooser { width: 100%; }
+  /* Grade (sem JS ou movimento reduzido) */
+  .dup { display: none; }
+  .ring { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .controls, .hint { display: none; }
+  .choice {
+    display: flex; flex-direction: column; gap: 0.6rem; height: 100%;
+    padding: 1.4rem 1.3rem; border-radius: var(--radius); text-decoration: none; color: var(--text);
+    background: linear-gradient(170deg, #14373f, #08161c);
+    border: 1px solid #1f4653; box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .icon { width: 46px; height: 46px; color: var(--gold); }
+  .icon :global(svg) { width: 100%; height: 100%; }
+  .choice__title { font-family: var(--font-display); font-size: 1.7rem; color: var(--cream); text-transform: uppercase; line-height: 1; }
+  .choice__text { font-size: 0.95rem; flex: 1; }
+  .choice__cta { color: var(--gold-2); font-weight: 700; font-size: 0.92rem; }
+
+  /* 3D */
+  .is-3d .viewport { perspective: 1600px; height: 420px; overflow: hidden; display: grid; place-items: center; cursor: grab; touch-action: pan-y; outline-offset: 6px; border-radius: var(--radius); user-select: none; }
+  .is-3d .viewport:active { cursor: grabbing; }
+  .is-3d .ring { display: block; position: relative; width: 250px; height: 330px; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(.2,.8,.2,1); }
+  .is-3d .ring.dragging { transition: none; }
+  .is-3d .slot { position: absolute; inset: 0; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: opacity .5s ease, filter .5s ease; opacity: 0.5; filter: saturate(.6) brightness(.8); }
+  .is-3d .slot.front { opacity: 1; filter: none; }
+  .is-3d .slot.front .choice { border-color: var(--gold); box-shadow: 0 25px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(209,165,74,.25), inset 0 1px 0 rgba(255,255,255,.06); }
+  .is-3d .choice { backface-visibility: hidden; }
+  .is-3d .controls { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 0.5rem; }
+  .is-3d .hint { display: block; text-align: center; margin: 0.4rem 0 0; }
+  .ctl { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--ink-3); background: var(--ink-2); color: var(--cream); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+  .ctl:hover { border-color: var(--gold); color: var(--gold-2); }
+  .dots { display: flex; gap: 0.45rem; }
+  .dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); transition: background .3s; }
+  .dots span.on { background: var(--gold); }
+  @media (max-width: 520px) {
+    .is-3d .viewport { height: 360px; }
+    .is-3d .ring { width: 220px; height: 300px; }
+  }
+</style>

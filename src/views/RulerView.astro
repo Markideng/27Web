@@ -1,0 +1,206 @@
+---
+import Base from '../layouts/Base.astro';
+import { type Lang } from '../data/site';
+import { lp } from '../lib/url';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const C = en ? {
+  title: 'Valia ruler', desc: 'Declare a reference, place a result and see whether it is Disvalia, Valia or Euvalia — Chapter 7 of Eu, Dis or Valia.',
+  lead: 'Declare the reference before you measure. Then the result lands in one of three places: below, on the mark, above.',
+  declare: 'Declare the Valia', what: 'What', forWhom: 'For whom', byWhen: 'By when', unit: 'Unit',
+  dir: 'Which way is better?', higher: 'Higher is better', lower: 'Lower is better',
+  valia: 'Valia (reference)', tol: 'Tolerance (±)', tolHint: '0 = yes/no criterion', measure: 'Measure', result: 'Result', past: 'Compare with the past', pastVal: 'Past value', pastShort: 'Past',
+  example: 'Load the Chapter 7 example', clear: 'Clear',
+  ex: { what: 'Service response time', forWhom: 'Customer, by contract', byWhen: 'Every call', unit: 'min' },
+  exNote: 'Example inspired by Chapter 7: the team measured against its old time and saw a gain; the customer measured against the contract. The result value is illustrative.',
+  worse: 'worse', better: 'better',
+  zones: { dis: 'Disvalia', val: 'Valia', eu: 'Euvalia' },
+  msg: {
+    dis: 'Disvalia: the result fell below the declared reference.',
+    val: 'Valia: the result delivered what was agreed.',
+    eu: 'Euvalia sought: above the reference and outside the tolerance. It becomes Euvalia once verified after the action.',
+    improved: 'It improved on the past — and it is still Disvalia. Better is not the same as Valia.',
+    missing: 'Fill in the Valia and the result.',
+  },
+  chapter: 'This is Chapter 7 of the book.', buy: 'See the book',
+} : {
+  title: 'Régua Valia', desc: 'Declare uma referência, ponha um resultado e veja se é Disvalia, Valia ou Euvalia — Capítulo 7 de Eu, Dis ou Valia.',
+  lead: 'Declare a referência antes de medir. Aí o resultado cai num de três lugares: abaixo, no ponto, acima.',
+  declare: 'Declare a Valia', what: 'O quê', forWhom: 'Para quem', byWhen: 'Até quando', unit: 'Unidade',
+  dir: 'Para que lado é melhor?', higher: 'Maior é melhor', lower: 'Menor é melhor',
+  valia: 'Valia (referência)', tol: 'Tolerância (±)', tolHint: '0 = critério sim/não', measure: 'Meça', result: 'Resultado', past: 'Comparar com o passado', pastVal: 'Valor do passado', pastShort: 'Passado',
+  example: 'Carregar o exemplo do Capítulo 7', clear: 'Limpar',
+  ex: { what: 'Tempo de atendimento', forWhom: 'Cliente, pelo contrato', byWhen: 'Todo chamado', unit: 'min' },
+  exNote: 'Exemplo inspirado no Capítulo 7: a equipe mediu contra o tempo antigo e viu ganho; o cliente mediu contra o contrato. O valor do resultado é ilustrativo.',
+  worse: 'pior', better: 'melhor',
+  zones: { dis: 'Disvalia', val: 'Valia', eu: 'Euvalia' },
+  msg: {
+    dis: 'Disvalia: o resultado caiu abaixo da referência declarada.',
+    val: 'Valia: o resultado entregou o combinado.',
+    eu: 'Euvalia buscada: acima da referência e fora da tolerância. Vira Euvalia quando verificada depois da ação.',
+    improved: 'Melhorou em relação ao passado — e continua sendo Disvalia. Melhorar não é o mesmo que a Valia.',
+    missing: 'Preencha a Valia e o resultado.',
+  },
+  chapter: 'Este é o Capítulo 7 do livro.', buy: 'Ver o livro',
+};
+---
+<Base lang={lang} path="/tools/ruler/" title={C.title} description={C.desc}>
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow"><a href={lp(lang, '/tools/')}>{en ? 'Tools' : 'Ferramentas'}</a></p>
+      <h1>{C.title}</h1>
+      <p class="lead">{C.lead}</p>
+
+      <div class="ruler-app" data-t={JSON.stringify(C)}>
+        <div class="cols">
+          <fieldset>
+            <legend>1 · {C.declare}</legend>
+            <div class="g3">
+              <div><label for="r-what">{C.what}</label><input id="r-what" /></div>
+              <div><label for="r-for">{C.forWhom}</label><input id="r-for" /></div>
+              <div><label for="r-when">{C.byWhen}</label><input id="r-when" /></div>
+            </div>
+            <div class="g3">
+              <div><label for="r-valia">{C.valia}</label><input id="r-valia" type="number" step="any" /></div>
+              <div><label for="r-tol">{C.tol} <span class="muted">· {C.tolHint}</span></label><input id="r-tol" type="number" step="any" min="0" value="0" /></div>
+              <div><label for="r-unit">{C.unit}</label><input id="r-unit" /></div>
+            </div>
+            <div class="radios" role="radiogroup" aria-label={C.dir}>
+              <span class="small muted">{C.dir}</span>
+              <label><input type="radio" name="r-dir" value="higher" checked /> {C.higher}</label>
+              <label><input type="radio" name="r-dir" value="lower" /> {C.lower}</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>2 · {C.measure}</legend>
+            <div><label for="r-result">{C.result}</label><input id="r-result" type="number" step="any" /></div>
+            <label class="check"><input id="r-haspast" type="checkbox" /> {C.past}</label>
+            <div><label for="r-past">{C.pastVal}</label><input id="r-past" type="number" step="any" disabled /></div>
+            <div class="btn-row" style="margin-top:1rem">
+              <button class="btn btn--ghost" type="button" id="r-ex">{C.example}</button>
+              <button class="btn btn--ghost" type="button" id="r-clear">{C.clear}</button>
+            </div>
+          </fieldset>
+        </div>
+
+        <figure class="card stage">
+          <svg id="r-svg" viewBox="0 0 900 170" role="img" aria-labelledby="r-out"></svg>
+          <p id="r-out" class="out" aria-live="polite"></p>
+          <p id="r-extra" class="extra"></p>
+          <p id="r-exnote" class="small muted" hidden>{C.exNote}</p>
+        </figure>
+      </div>
+
+      <p class="note" style="margin-top:2rem">{C.chapter} <a href={lp(lang, '/book/')}>{C.buy} →</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const app = document.querySelector<HTMLElement>('.ruler-app')!;
+  const T = JSON.parse(app.dataset.t!);
+  const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
+  const num = (id: string) => { const v = ($<HTMLInputElement>(id)).value; return v === '' ? NaN : Number(v); };
+  const svg = $<HTMLElement>('r-svg') as unknown as SVGSVGElement;
+  const fmt = (v: number) => v.toLocaleString(document.documentElement.lang, { maximumFractionDigits: 2 });
+
+  function draw() {
+    const valia = num('r-valia'), tol = Math.max(0, num('r-tol') || 0), res = num('r-result');
+    const hasPast = $<HTMLInputElement>('r-haspast').checked, past = num('r-past');
+    const lower = (document.querySelector<HTMLInputElement>('input[name="r-dir"]:checked')!).value === 'lower';
+    const unit = $<HTMLInputElement>('r-unit').value;
+    const out = $('r-out'), extra = $('r-extra');
+    const W = 900, padL = 40, padR = 40, y0 = 50, h = 46;
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, String(attrs[k]));
+      if (text !== undefined) e.textContent = text; svg.appendChild(e); return e;
+    };
+    // padrões de hachura
+    const defs = el('defs', {});
+    defs.innerHTML = `
+      <pattern id="hd" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="rgba(239,122,107,.14)"/><rect width="5" height="10" fill="rgba(239,122,107,.38)"/></pattern>
+      <pattern id="he" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="10" height="10" fill="rgba(111,211,166,.14)"/><rect width="5" height="10" fill="rgba(111,211,166,.38)"/></pattern>`;
+
+    if (!Number.isFinite(valia)) {
+      el('text', { x: W / 2, y: 90, 'text-anchor': 'middle', fill: '#8ea2a8', 'font-size': 18 }, T.msg.missing);
+      out.textContent = ''; extra.textContent = ''; return;
+    }
+    // escala: "melhor" sempre para a direita
+    const s = (v: number) => (lower ? -v : v);
+    const pts = [s(valia - tol), s(valia + tol)];
+    if (Number.isFinite(res)) pts.push(s(res));
+    if (hasPast && Number.isFinite(past)) pts.push(s(past));
+    let lo = Math.min(...pts), hi = Math.max(...pts);
+    const span = Math.max(hi - lo, Math.abs(valia) * 0.4, tol * 4, 1);
+    lo -= span * 0.35; hi += span * 0.35;
+    const X = (v: number) => padL + ((s(v) - lo) / (hi - lo)) * (W - padL - padR);
+    const xa = Math.min(X(valia - tol), X(valia + tol)), xb = Math.max(X(valia - tol), X(valia + tol));
+    const band = Math.max(xb - xa, 4);
+
+    el('rect', { x: padL, y: y0, width: xa - padL, height: h, fill: 'url(#hd)', rx: 6 });
+    el('rect', { x: xa, y: y0, width: band, height: h, fill: 'rgba(209,165,74,.45)' });
+    el('rect', { x: xa + band, y: y0, width: W - padR - xa - band, height: h, fill: 'url(#he)', rx: 6 });
+    el('text', { x: (padL + xa) / 2, y: y0 + 29, 'text-anchor': 'middle', fill: '#ecdfc4', 'font-size': 16, 'font-weight': 700 }, T.zones.dis);
+    el('text', { x: (xa + band + W - padR) / 2, y: y0 + 29, 'text-anchor': 'middle', fill: '#ecdfc4', 'font-size': 16, 'font-weight': 700 }, T.zones.eu);
+    el('text', { x: xa + band / 2, y: y0 - 10, 'text-anchor': 'middle', fill: '#f0c66a', 'font-size': 14, 'font-weight': 700 }, `${T.zones.val} ${fmt(valia)}${unit ? ' ' + unit : ''}${tol ? ' ± ' + fmt(tol) : ''}`);
+    el('text', { x: padL, y: 165, fill: '#8ea2a8', 'font-size': 13 }, `← ${T.worse}`);
+    el('text', { x: W - padR, y: 165, 'text-anchor': 'end', fill: '#8ea2a8', 'font-size': 13 }, `${T.better} →`);
+
+    const marker = (v: number, label: string, color: string, dash = false) => {
+      const x = X(v);
+      el('line', { x1: x, x2: x, y1: y0 - 4, y2: y0 + h + 14, stroke: color, 'stroke-width': 3, 'stroke-dasharray': dash ? '5 4' : '' });
+      el('text', { x, y: y0 + h + 32, 'text-anchor': 'middle', fill: color, 'font-size': 14, 'font-weight': 700 }, `${label} ${fmt(v)}`);
+    };
+    if (hasPast && Number.isFinite(past)) marker(past, T.pastShort, '#8ea2a8', true);
+    if (!Number.isFinite(res)) { out.textContent = T.msg.missing; extra.textContent = ''; return; }
+    marker(res, T.result, '#ffffff');
+
+    const lowB = valia - tol, highB = valia + tol;
+    const better = lower ? res < lowB : res > highB;
+    const worse = lower ? res > highB : res < lowB;
+    const zone = worse ? 'dis' : better ? 'eu' : 'val';
+    out.textContent = T.msg[zone];
+    out.className = `out z-${zone}`;
+    const improved = hasPast && Number.isFinite(past) && (lower ? res < past : res > past);
+    extra.textContent = zone === 'dis' && improved ? T.msg.improved : '';
+  }
+
+  $<HTMLInputElement>('r-haspast').addEventListener('change', (e) => { $<HTMLInputElement>('r-past').disabled = !(e.target as HTMLInputElement).checked; draw(); });
+  app.querySelectorAll('input').forEach((i) => i.addEventListener('input', () => { $('r-exnote').hidden = true; draw(); }));
+  $('r-ex').addEventListener('click', () => {
+    const set = (id: string, v: string) => { ($<HTMLInputElement>(id)).value = v; };
+    set('r-what', T.ex.what); set('r-for', T.ex.forWhom); set('r-when', T.ex.byWhen); set('r-unit', T.ex.unit);
+    set('r-valia', '60'); set('r-tol', '0'); set('r-result', '90'); set('r-past', '120');
+    ($<HTMLInputElement>('r-haspast')).checked = true; ($<HTMLInputElement>('r-past')).disabled = false;
+    (document.querySelector<HTMLInputElement>('input[name="r-dir"][value="lower"]')!).checked = true;
+    draw(); $('r-exnote').hidden = false;
+  });
+  $('r-clear').addEventListener('click', () => {
+    app.querySelectorAll<HTMLInputElement>('input[type=text], input:not([type])').forEach((i) => (i.value = ''));
+    app.querySelectorAll<HTMLInputElement>('input[type=number]').forEach((i) => (i.value = i.id === 'r-tol' ? '0' : ''));
+    $<HTMLInputElement>('r-haspast').checked = false; $<HTMLInputElement>('r-past').disabled = true; $('r-exnote').hidden = true;
+    draw();
+  });
+  // abre já com o exemplo, para mostrar a ideia
+  ($('r-ex') as HTMLButtonElement).click();
+</script>
+
+<style>
+  .cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.25rem; margin-top: 2rem; }
+  .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; margin-bottom: 0.9rem; }
+  .radios { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+  .radios label, .check { display: flex; gap: 0.45rem; align-items: center; color: var(--text); font-size: 0.95rem; margin: 0.6rem 0; }
+  .stage { margin: 0; }
+  .stage svg { width: 100%; height: auto; display: block; }
+  .out { font-size: 1.15rem; font-weight: 700; color: var(--cream); margin: 0.6rem 0 0.2rem; }
+  .out.z-dis { color: var(--disvalia); }
+  .out.z-eu { color: var(--euvalia); }
+  .out.z-val { color: var(--gold-2); }
+  .extra { color: var(--cream); font-weight: 600; }
+  .eyebrow a { color: var(--cyan); text-decoration: none; }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } .g3 { grid-template-columns: 1fr; } }
+</style>

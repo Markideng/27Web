@@ -1,0 +1,26 @@
+---
+import { BOOK, OTHER_EDITION, type Lang } from '../data/site';
+interface Props { lang: Lang; id?: string }
+const { lang, id } = Astro.props;
+const b = BOOK[lang];
+const soon = lang === 'en' ? 'coming soon' : 'em breve';
+---
+<div class="buy" id={id}>
+  <div class="btn-row">
+    {b.stores.map((s, i) => s.href ? (
+      <a class={i === 0 ? 'btn' : 'btn btn--ghost'} href={s.href} target="_blank" rel="noopener">
+        {s.label}{s.note && <span class="tag">{s.note}</span>}
+      </a>
+    ) : (
+      <span class="btn btn--ghost" aria-disabled="true">{s.label} · {soon}</span>
+    ))}
+  </div>
+  <p class="small muted other">
+    <a href={OTHER_EDITION[lang].href} target="_blank" rel="noopener">{OTHER_EDITION[lang].label} →</a>
+  </p>
+</div>
+<style>
+  .tag { font-size: 0.72em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; background: rgba(7,19,24,.18); padding: 0.15em 0.5em; border-radius: 999px; }
+  .btn--ghost .tag { background: rgba(209,165,74,.16); }
+  .other { margin: 0.9rem 0 0; }
+</style>

@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import Book3D from '../components/Book3D.astro';
+import BuyButtons from '../components/BuyButtons.astro';
+import { ABOUT, CONTENTS, TAKEAWAY, VOCAB } from '../data/book-content';
+import { BOOK, type Lang } from '../data/site';
+import { lp } from '../lib/url';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const b = BOOK[lang];
+const md = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const C = {
+  en: {
+    title: 'The book', desc: `${b.title}: ${b.subtitle}. What it says, what you take away, contents and where to buy.`,
+    eyebrow: 'The book', back: 'Before you decide what is worth it, write down what must not happen.',
+    pitch: ['We use the same word for price, cost, benefit, moral principle and social signal. That is why decisions can look right one by one and still destroy the whole: production hits its target and fills the warehouse; purchasing cuts the price of a part and maintenance pays for it.', 'After three decades in industry, the author proposes something simple: before you decide what you want, declare what you cannot lose. The book gives that part of the decision a name, a map and a method — and shows why it becomes more urgent as machines start deciding for us.'],
+    vocabTitle: 'Three words and three tools', takeawayTitle: 'What to take from this book', contentsTitle: 'Contents',
+    sampleTitle: 'Read a sample', sampleText: 'The Kindle page has a free sample of the opening chapters.', sampleCta: 'Read the sample on Amazon',
+    authorTitle: 'About the author', authorMore: 'More about the author', buyTitle: 'Get the book', buySub: `Release: ${b.release}.`,
+    note: 'The Matriz Valia and the Valia Index are the author’s proposal, not yet validated in the field. They guide the conversation; they do not decide for you.',
+  },
+  pt: {
+    title: 'O livro', desc: `${b.title}: ${b.subtitle}. O que ele diz, o que você leva, o sumário e onde comprar.`,
+    eyebrow: 'O livro', back: 'Antes de decidir o que vale, escreva o que não pode acontecer.',
+    pitch: ['Usamos a mesma palavra para preço, custo, benefício, princípio moral e sinal social. Por isso as decisões podem parecer certas uma a uma e, ainda assim, destruir o conjunto: a produção bate a meta e enche o estoque; compras reduz o preço da peça e a manutenção paga a conta.', 'Depois de três décadas na indústria, o autor propõe algo simples: antes de decidir o que você quer, declare o que você não pode perder. O livro dá nome, mapa e método a essa parte da decisão — e mostra por que ela fica mais urgente quando as máquinas começam a decidir por nós.'],
+    vocabTitle: 'Três palavras e três ferramentas', takeawayTitle: 'O que levar deste livro', contentsTitle: 'Sumário',
+    sampleTitle: 'Leia um trecho', sampleText: 'A página do Kindle tem uma amostra gratuita dos primeiros capítulos.', sampleCta: 'Ler a amostra na Amazon',
+    authorTitle: 'Sobre o autor', authorMore: 'Mais sobre o autor', buyTitle: 'Onde comprar', buySub: `Lançamento: ${b.release}.`,
+    note: 'A Matriz Valia e o Índice Valia são proposta do autor, ainda não validada em campo. Orientam a conversa; não decidem por você.',
+  },
+}[lang];
+---
+<Base lang={lang} path="/book/" title={C.title} description={C.desc}>
+  <section class="section">
+    <div class="wrap top">
+      <Book3D lang={lang} back={C.back} />
+      <div>
+        <p class="eyebrow">{C.eyebrow}</p>
+        <h1>{b.title}</h1>
+        <p class="subtitle">{b.subtitle}</p>
+        {C.pitch.map((p) => <p>{p}</p>)}
+        <BuyButtons lang={lang} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{C.vocabTitle}</h2>
+      <div class="grid grid--3">
+        {VOCAB[lang].map((v) => (
+          <article class="card">
+            <h3><span class="gold">{v.term}</span> <span class="small muted">· {v.ch}</span></h3>
+            <p>{v.def}</p>
+          </article>
+        ))}
+      </div>
+      <p class="note" style="margin-top:1.5rem">{C.note}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{C.takeawayTitle}</h2>
+      <ol class="steps">
+        {TAKEAWAY[lang].map((s) => <li class="card"><h3>{s.title}</h3><p>{s.text}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap two">
+      <div>
+        <h2>{C.contentsTitle}</h2>
+        <div class="toc">
+          {CONTENTS[lang].map((p) => p.chapters.length ? (
+            <details>
+              <summary>{p.part}</summary>
+              <ol start={CONTENTS[lang].slice(0, CONTENTS[lang].indexOf(p)).reduce((n, x) => n + x.chapters.length, 1)}>
+                {p.chapters.map((c) => <li>{c}</li>)}
+              </ol>
+            </details>
+          ) : <p class="solo">{p.part}</p>)}
+        </div>
+      </div>
+      <div>
+        <h2>{C.sampleTitle}</h2>
+        <p>{C.sampleText}</p>
+        <a class="btn btn--ghost" href={b.stores[0].href} target="_blank" rel="noopener">{C.sampleCta} →</a>
+        <h2 style="margin-top:3rem">{C.authorTitle}</h2>
+        <p set:html={md(ABOUT[lang][0])} />
+        <a href={lp(lang, '/about/')}>{C.authorMore} →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{C.buyTitle}</h2>
+      <p class="muted">{C.buySub}</p>
+      <BuyButtons lang={lang} id="buy" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .top { display: grid; grid-template-columns: minmax(260px, 0.8fr) 1.2fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+  .subtitle { font-size: 1.25rem; color: var(--gold-2); }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .steps h3 { color: var(--gold-2); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .toc details { border-bottom: 1px solid var(--ink-3); padding: 0.6rem 0; }
+  .toc summary { cursor: pointer; font-weight: 700; color: var(--cream); }
+  .toc ol { margin: 0.6rem 0 0.3rem; padding-left: 1.6rem; color: var(--text); }
+  .toc .solo { font-weight: 700; color: var(--cream); border-bottom: 1px solid var(--ink-3); padding: 0.6rem 0; margin: 0; }
+  #buy { scroll-margin-top: 90px; }
+  @media (max-width: 820px) { .top, .two { grid-template-columns: 1fr; } }
+</style>

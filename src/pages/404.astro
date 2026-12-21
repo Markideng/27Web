@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url';
+---
+<Base lang="en" path="/" title="Page not found" description="This page is in Disvalia." noindex>
+  <section class="section">
+    <div class="wrap" style="max-width:760px">
+      <p class="eyebrow">404</p>
+      <h1>This page is in Disvalia</h1>
+      <p class="lead">It fell below the reference you expected: you asked for a page, and it is not here.</p>
+      <p><a class="btn" href={u('/')}>Back to the start</a></p>
+      <hr style="border:0;border-top:1px solid var(--ink-3);margin:2.5rem 0" />
+      <h2 style="font-size:1.6rem">Esta página está em Disvalia</h2>
+      <p>Ela caiu abaixo da referência que você esperava: você pediu uma página, e ela não está aqui.</p>
+      <p><a class="btn btn--ghost" href={u('/pt/')}>Voltar ao início</a></p>
+    </div>
+  </section>
+</Base>

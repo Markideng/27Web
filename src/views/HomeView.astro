@@ -1,0 +1,176 @@
+---
+import Base from '../layouts/Base.astro';
+import Book3D from '../components/Book3D.astro';
+import Chooser3D from '../components/Chooser3D.astro';
+import BuyButtons from '../components/BuyButtons.astro';
+import { ICONS } from '../components/icons';
+import { AUTHOR, BOOK, PROJECTS, TERMS, type Lang } from '../data/site';
+import { lp } from '../lib/url';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const b = BOOK[lang];
+const T = TERMS[lang];
+
+const C = {
+  en: {
+    title: `${b.title} — ${b.subtitle}`,
+    desc: 'A book by Marki Deng Schatzmann on the Value we lose in decisions that look right — plus free tools to put it to work.',
+    eyebrow: `A book by ${AUTHOR}`,
+    hook: 'You made the right call. So why did it go wrong?',
+    lead: 'Most decisions look good one at a time and still damage the whole. This book gives a name, a map and a method to the part of a decision nobody puts in the spreadsheet: the Value you can lose.',
+    release: `Kindle pre-order · Release ${b.release}`,
+    back: 'Before you decide what is worth it, write down what must not happen.',
+    chooseTitle: 'Choose your way in',
+    items: [
+      { href: lp('en', '/book/'), title: 'The book', text: 'What it says, what you take away, and where to buy it.', cta: 'See the book', icon: ICONS.book },
+      { href: lp('en', '/tools/'), title: 'Valia tools', text: `Ruler, ${T.matriz} and ${T.index}: the book’s ideas, working in your browser.`, cta: 'Try the tools', icon: ICONS.tools },
+      { href: lp('en', '/projects/'), title: 'Projects', text: 'Simulators and software built by the author.', cta: 'See projects', icon: ICONS.projects },
+      { href: lp('en', '/about/'), title: 'The author', text: 'Thirty years in industry and one question: what, in fact, is Value?', cta: 'Meet the author', icon: ICONS.author },
+    ],
+    rulerEyebrow: 'Chapter 7 in ten seconds',
+    rulerTitle: 'Better is not the same as Valia',
+    rulerText: 'Beat last year and still fall short of what you promised: that is Disvalia. Declare the reference first, then measure. The ruler shows which side of it your result landed on.',
+    rulerCta: 'Try the ruler',
+    toolsTitle: 'The book, working',
+    tools: [
+      { href: '/tools/ruler/', icon: ICONS.ruler, name: 'Valia ruler', text: 'Above, on the mark, below: place a result against a declared reference.' },
+      { href: '/tools/matriz/', icon: ICONS.matriz, name: T.matriz, text: 'Weigh what matters by sphere, from +5 to −5, with the limit that stops everything.' },
+      { href: '/tools/valia-index/', icon: ICONS.index, name: T.index, text: 'Three phases — market, internal, function — before one number.' },
+    ],
+    projectsTitle: 'Also built by the author',
+    open: 'Open',
+    soon: 'Coming soon',
+  },
+  pt: {
+    title: `${b.title} — ${b.subtitle}`,
+    desc: 'Livro de Marki Deng Schatzmann sobre o Valor que se perde em decisões que parecem certas — e ferramentas gratuitas para usar as ideias.',
+    eyebrow: `Um livro de ${AUTHOR}`,
+    hook: 'Você tomou a decisão certa. Por que deu errado?',
+    lead: 'A maioria das decisões parece boa uma a uma e, ainda assim, estraga o conjunto. Este livro dá nome, mapa e método para a parte da decisão que ninguém põe na planilha: o Valor que se pode perder.',
+    release: `Pré-venda do e-book · Lançamento em ${b.release}`,
+    back: 'Antes de decidir o que vale, escreva o que não pode acontecer.',
+    chooseTitle: 'Escolha por onde entrar',
+    items: [
+      { href: lp('pt', '/book/'), title: 'O livro', text: 'O que ele diz, o que você leva e onde comprar.', cta: 'Ver o livro', icon: ICONS.book },
+      { href: lp('pt', '/tools/'), title: 'Ferramentas', text: `Régua, ${T.matriz} e ${T.index}: as ideias do livro funcionando no navegador.`, cta: 'Usar as ferramentas', icon: ICONS.tools },
+      { href: lp('pt', '/projects/'), title: 'Projetos', text: 'Simuladores e softwares criados pelo autor.', cta: 'Ver projetos', icon: ICONS.projects },
+      { href: lp('pt', '/about/'), title: 'O autor', text: 'Trinta anos de indústria e uma pergunta: o que é, de fato, Valor?', cta: 'Conhecer o autor', icon: ICONS.author },
+    ],
+    rulerEyebrow: 'O Capítulo 7 em dez segundos',
+    rulerTitle: 'Melhorar não é o mesmo que a Valia',
+    rulerText: 'Superar o ano passado e ainda ficar abaixo do que se prometeu: isso é Disvalia. Primeiro declare a referência, depois meça. A régua mostra de que lado dela o resultado caiu.',
+    rulerCta: 'Usar a régua',
+    toolsTitle: 'O livro, funcionando',
+    tools: [
+      { href: '/tools/ruler/', icon: ICONS.ruler, name: 'Régua Valia', text: 'Acima, no ponto, abaixo: ponha um resultado contra uma referência declarada.' },
+      { href: '/tools/matriz/', icon: ICONS.matriz, name: T.matriz, text: 'Pondere o que importa por esfera, de +5 a −5, com o limite que interrompe tudo.' },
+      { href: '/tools/valia-index/', icon: ICONS.index, name: T.index, text: 'Três fases — mercado, interna, função — antes de um número.' },
+    ],
+    projectsTitle: 'Também criados pelo autor',
+    open: 'Abrir',
+    soon: 'Em breve',
+  },
+}[lang];
+---
+<Base lang={lang} path="/" title={C.title} description={C.desc}>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__book">
+        <Book3D lang={lang} back={C.back} />
+      </div>
+      <div class="hero__copy">
+        <p class="eyebrow">{C.eyebrow}</p>
+        <h1>{b.title}</h1>
+        <p class="subtitle">{b.subtitle}</p>
+        <p class="hook">{C.hook}</p>
+        <p class="lead">{C.lead}</p>
+        <BuyButtons lang={lang} />
+        <p class="small muted release">{C.release}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section choose">
+    <div class="wrap">
+      <h2 class="center">{C.chooseTitle}</h2>
+      <Chooser3D lang={lang} items={C.items} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap teaser">
+      <div>
+        <p class="eyebrow">{C.rulerEyebrow}</p>
+        <h2>{C.rulerTitle}</h2>
+        <p>{C.rulerText}</p>
+        <a class="btn btn--ghost" href={lp(lang, '/tools/ruler/')}>{C.rulerCta} →</a>
+      </div>
+      <figure class="mini-ruler" aria-hidden="true">
+        <div class="zones"><span class="hatch-dis">Disvalia</span><span class="hatch-val">Valia</span><span class="hatch-eu">Euvalia</span></div>
+        <div class="marks">
+          <span class="mk past" style="left:12%">{lang === 'en' ? 'last year' : 'ano passado'}</span>
+          <span class="mk now" style="left:30%">{lang === 'en' ? 'this year' : 'este ano'}</span>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{C.toolsTitle}</h2>
+      <div class="grid grid--3">
+        {C.tools.map((t) => (
+          <a class="card tool" href={lp(lang, t.href)}>
+            <span class="ticon" set:html={t.icon} />
+            <h3>{t.name}</h3>
+            <p>{t.text}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{C.projectsTitle}</h2>
+      <div class="grid grid--2">
+        {PROJECTS.map((p) => (
+          <article class="card">
+            <h3>{p[lang].name}</h3>
+            <p>{p[lang].blurb}</p>
+            {p.url
+              ? <a class="btn btn--ghost" href={p.url} target="_blank" rel="noopener">{C.open} →</a>
+              : <span class="btn btn--ghost" aria-disabled="true">{C.soon}</span>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding: clamp(2rem, 6vw, 4.5rem) 0 clamp(2.5rem, 6vw, 4rem); }
+  .hero__grid { display: grid; grid-template-columns: minmax(260px, 0.9fr) 1.1fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+  .subtitle { font-size: 1.25rem; color: var(--gold-2); margin-top: -0.2rem; }
+  .hook { font-size: 1.45rem; font-weight: 700; color: var(--cream); margin: 1.5rem 0 0.6rem; }
+  .release { margin-top: 0.6rem; }
+  .center { text-align: center; margin-bottom: 1.5rem; }
+  .teaser { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+  .mini-ruler { margin: 0; padding: 2.5rem 1rem 3rem; }
+  .zones { display: grid; grid-template-columns: 40% 20% 40%; border-radius: 8px; overflow: hidden; border: 1px solid var(--ink-3); }
+  .zones span { padding: 1.1rem 0.5rem; text-align: center; font-weight: 700; color: var(--cream); font-size: 0.95rem; }
+  .marks { position: relative; height: 2.5rem; }
+  .mk { position: absolute; top: 0.4rem; transform: translateX(-50%); font-size: 0.8rem; font-weight: 700; white-space: nowrap; padding-top: 1rem; }
+  .mk::before { content: ''; position: absolute; top: -1.9rem; left: 50%; width: 2px; height: 2.6rem; background: currentColor; }
+  .mk.past { color: var(--muted); }
+  .mk.now { color: var(--disvalia); }
+  .tool { text-decoration: none; color: var(--text); transition: border-color .2s, transform .2s; }
+  .tool:hover { border-color: var(--gold); transform: translateY(-2px); color: var(--text); }
+  .ticon { display: block; width: 42px; height: 42px; color: var(--gold); margin-bottom: 0.75rem; }
+  .ticon :global(svg) { width: 100%; height: 100%; }
+  @media (max-width: 820px) {
+    .hero__grid, .teaser { grid-template-columns: 1fr; }
+    .hero__book { order: 2; }
+  }
+</style>

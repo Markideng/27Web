@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import { ABOUT } from '../data/book-content';
+import { CONTACT_ENDPOINT, LINKS, type Lang } from '../data/site';
+import { lp } from '../lib/url';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const md = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const C = {
+  en: {
+    title: 'The author', desc: 'Marki Deng Schatzmann: thirty years in industry and one question — what, in fact, is Value?',
+    contactTitle: 'Contact the author', contactLead: 'Open to conversations about the book. Tell me what you have in mind.',
+    reason: 'Reason', reasons: ['Interview or podcast', 'Talk or workshop', 'Book club or reading group', 'Using the tools with a team', 'Other'],
+    name: 'Name', email: 'Email', org: 'Organization (optional)', msg: 'Message',
+    consent: 'I agree that my name, email and message are stored only to answer me (see Privacy).',
+    send: 'Send', sent: 'Thank you. Your message was sent.', fail: 'Sending failed. Please write on LinkedIn.',
+    linkedin: 'Write on LinkedIn', profile: 'Professional background',
+  },
+  pt: {
+    title: 'O autor', desc: 'Marki Deng Schatzmann: trinta anos de indústria e uma pergunta — o que é, de fato, Valor?',
+    contactTitle: 'Fale com o autor', contactLead: 'Aberto a conversas sobre o livro. Conte o que você tem em mente.',
+    reason: 'Motivo', reasons: ['Entrevista ou podcast', 'Palestra ou workshop', 'Clube de leitura', 'Usar as ferramentas com uma equipe', 'Outro'],
+    name: 'Nome', email: 'E-mail', org: 'Organização (opcional)', msg: 'Mensagem',
+    consent: 'Concordo que meu nome, e-mail e mensagem sejam guardados só para me responder (ver Privacidade).',
+    send: 'Enviar', sent: 'Obrigado. Sua mensagem foi enviada.', fail: 'O envio falhou. Escreva pelo LinkedIn.',
+    linkedin: 'Escrever pelo LinkedIn', profile: 'Trajetória profissional',
+  },
+}[lang];
+---
+<Base lang={lang} path="/about/" title={C.title} description={C.desc}>
+  <section class="section">
+    <div class="wrap narrow">
+      <p class="eyebrow">{C.title}</p>
+      <h1>Marki Deng Schatzmann</h1>
+      {ABOUT[lang].map((p) => <p set:html={md(p)} />)}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap narrow">
+      <h2>{C.contactTitle}</h2>
+      <p>{C.contactLead}</p>
+      {CONTACT_ENDPOINT && (
+        <form class="contact card" data-endpoint={CONTACT_ENDPOINT} data-sent={C.sent} data-fail={C.fail}>
+          <div class="row">
+            <div><label for="c-name">{C.name}</label><input id="c-name" name="name" required autocomplete="name" /></div>
+            <div><label for="c-email">{C.email}</label><input id="c-email" name="email" type="email" required autocomplete="email" /></div>
+          </div>
+          <div class="row">
+            <div><label for="c-org">{C.org}</label><input id="c-org" name="org" autocomplete="organization" /></div>
+            <div><label for="c-reason">{C.reason}</label>
+              <select id="c-reason" name="reason">{C.reasons.map((r) => <option>{r}</option>)}</select></div>
+          </div>
+          <div><label for="c-msg">{C.msg}</label><textarea id="c-msg" name="message" rows="5" required></textarea></div>
+          <label class="consent"><input type="checkbox" name="consent" required /> {C.consent}</label>
+          <button class="btn" type="submit">{C.send}</button>
+          <p class="status" role="status" aria-live="polite"></p>
+        </form>
+      )}
+      <p class="btn-row" style="margin-top:1rem">
+        <a class="btn btn--ghost" href={LINKS.linkedin} target="_blank" rel="me noopener">{C.linkedin} →</a>
+      </p>
+      <p class="small muted profile"><a href={LINKS.profile}>{C.profile} →</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('form.contact');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const status = form.querySelector<HTMLElement>('.status')!;
+    const data = Object.fromEntries(new FormData(form).entries());
+    try {
+      await fetch(form.dataset.endpoint!, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...data, page: location.pathname, lang: document.documentElement.lang }) });
+      status.textContent = form.dataset.sent!; form.reset();
+    } catch { status.textContent = form.dataset.fail!; }
+  });
+</script>
+
+<style>
+  .narrow { max-width: 760px; }
+  .contact { display: grid; gap: 1rem; margin-top: 1.25rem; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .consent { display: flex; gap: 0.6rem; align-items: flex-start; color: var(--text); font-size: 0.9rem; }
+  .status { margin: 0; color: var(--euvalia); }
+  .profile { margin-top: 2.5rem; }
+  .profile a { color: var(--muted); }
+  @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+</style>
