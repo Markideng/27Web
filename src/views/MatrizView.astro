@@ -1,247 +1,49 @@
 ---
+// Matriz Valia / Valia Matrix: a ferramenta é o projeto ValiaMatrix (public/projects/valia-matrix/),
+// mostrado aqui dentro do site, com cabeçalho e botão de compra. Decisão do autor de 21/12/2026.
 import Base from '../layouts/Base.astro';
 import { TERMS, type Lang } from '../data/site';
-import { lp } from '../lib/url';
+import { lp, u } from '../lib/url';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const en = lang === 'en';
 const name = TERMS[lang].matriz;
-
-// Exemplos do Capítulo 16. A caneta é a tabela do livro; a viagem usa só o que o piloto narra.
-const EX = en ? {
-  pen: { title: 'A pen (Chapter 16, working hypothesis)', cols: ['Write', 'Last', 'Signal', 'Cost'], cells: {
-    '5': ['Writes first time, always', '', '', ''], '4': ['', 'Lasts to the end of the refill', '', ''], '3': ['', '', 'Has the weight and finish of a gift', ''],
-    '2': ['', '', '', 'Costs less than the current one'], '1': ['', 'Refill easy to find', '', ''], '-1': ['Ink slow to dry', '', '', ''],
-    '-2': ['', '', '', 'Costs more without delivering more'], '-3': ['Skipping line in normal use', '', 'Looks like a giveaway or disposable', ''],
-    '-4': ['', 'Leaks in the pocket', '', ''], '-5': ['Fails or smudges when signing a document', 'Broken tip with a sharp edge', '', ''] } },
-  trip: { title: 'Family trip (Chapter 16 pilot)', cols: ['Individual', 'Household'], cells: {
-    '5': ['Check-up postponed for two years', ''], '2': ['', 'Fourteen-day family trip'], '-5': ['', 'Emergency reserve below six months'] } },
-  blank: ['Individual', 'Household', 'Working life'],
-  five: ['Individual', 'Household', 'Working life', 'Extended family', 'Community'],
-} : {
-  pen: { title: 'Uma caneta (Capítulo 16, hipótese de trabalho)', cols: ['Escrever', 'Durar', 'Sinalizar', 'Custar'], cells: {
-    '5': ['Escreve de primeira, sempre', '', '', ''], '4': ['', 'Dura até o fim da carga', '', ''], '3': ['', '', 'Tem peso e acabamento de presente', ''],
-    '2': ['', '', '', 'Custa menos que a atual'], '1': ['', 'Carga de reposição fácil de achar', '', ''], '-1': ['Tinta que demora a secar', '', '', ''],
-    '-2': ['', '', '', 'Custa mais sem entregar mais'], '-3': ['Traço falhado no uso comum', '', 'Parece brinde ou descartável', ''],
-    '-4': ['', 'Vaza no bolso', '', ''], '-5': ['Falha ou borrão na assinatura de um documento', 'Ponta quebrada, com parte cortante', '', ''] } },
-  trip: { title: 'Viagem em família (piloto do Capítulo 16)', cols: ['Indivíduo', 'Unidade familiar'], cells: {
-    '5': ['Check-up adiado havia dois anos', ''], '2': ['', 'Viagem em família de quatorze dias'], '-5': ['', 'Reserva de emergência abaixo de seis meses'] } },
-  blank: ['Indivíduo', 'Familiar', 'Profissional'],
-  five: ['Indivíduo', 'Unidade familiar', 'Profissional', 'Família ampliada', 'Comunidade'],
-};
+const board = u(`/projects/valia-matrix/?lang=${lang}`);
 
 const C = en ? {
-  desc: 'Fill in the Valia Matrix from Eu, Dis or Valia: one column per sphere, +5 to −5, the Disvalia in the same column and the −5 limit. Signed and dated.',
-  lead: 'Weigh, in writing, things of different natures. The position of each line is the weighing. Row −5 is the limit: it does not average and is not traded for a gain elsewhere. It stops.',
-  decision: 'Decision', who: 'Declared by', date: 'Date', pen: 'Example: pen', trip: 'Example: family trip', blank: 'Start blank', five: 'Use the book’s five spheres',
-  pocket: 'Pocket version (+2 to −2)', addCol: 'Add column', save: 'Save in this browser', print: 'Print / PDF', csv: 'Export CSV',
-  sphere: 'Sphere', remove: 'Remove column', valiaRow: 'Valia — what was agreed, or the current state. It has no row: every line is measured against it.',
-  limit: 'Not allowed', limitHint: 'Stops. Not averaged, not traded.', evidence: 'The boring question: where is each +5 on your calendar?',
-  warnCol: (c: string) => `“${c}”: every Euvalia you seek needs its Disvalia written in the same column.`,
-  warnLimit: 'No limit declared yet. What must not happen?', needSign: 'Sign and date the Matrix before printing: it is declared before the result.',
-  saved: 'Saved in this browser.', exampleTag: 'Illustrative example', tip: 'Start with up to five lines per column. Nobody weighs twenty.',
+  desc: 'The Valia Matrix from Eu, Dis or Valia as an interactive board: one column per sphere, +5 to −5, cards you drag, save as JSON and export to PDF.',
+  lead: 'Weigh, in writing, things of different natures. The position of each card is the weighing. Row −5 is the limit: it does not average and is not traded for a gain elsewhere. It stops.',
+  full: 'Open full screen', frame: 'Valia Matrix board',
+  note: 'The author’s proposal, not yet validated in the field. What you build stays in your browser; use “Save” to keep a file.',
   chapter: 'This is Chapter 16 of the book.', buy: 'See the book',
 } : {
-  desc: 'Preencha a Matriz Valia de Eu, Dis ou Valia: uma coluna por esfera, de +5 a −5, a Disvalia na mesma coluna e o limite −5. Assinada e datada.',
-  lead: 'Pondere, por escrito, coisas de naturezas diferentes. A posição de cada linha é a ponderação. A linha −5 é o limite: não entra em média nem se troca por ganho em outra linha. Interrompe.',
-  decision: 'Decisão', who: 'Quem declara', date: 'Data', pen: 'Exemplo: caneta', trip: 'Exemplo: viagem em família', blank: 'Começar em branco', five: 'Usar as cinco esferas do livro',
-  pocket: 'Versão de bolso (+2 a −2)', addCol: 'Adicionar coluna', save: 'Salvar neste navegador', print: 'Imprimir / PDF', csv: 'Exportar CSV',
-  sphere: 'Esfera', remove: 'Remover coluna', valiaRow: 'Valia — o combinado ou, na falta dele, o estado atual. Não tem linha: é dela que as outras se medem.',
-  limit: 'Não pode', limitHint: 'Interrompe. Não entra em média nem se troca.', evidence: 'A pergunta chata: onde cada +5 está na sua agenda?',
-  warnCol: (c: string) => `“${c}”: toda Euvalia buscada tem a sua Disvalia escrita, na mesma coluna.`,
-  warnLimit: 'Nenhum limite declarado ainda. O que não pode acontecer?', needSign: 'Assine e date a Matriz antes de imprimir: ela é declarada antes do resultado.',
-  saved: 'Salvo neste navegador.', exampleTag: 'Exemplo ilustrativo', tip: 'Comece com até cinco linhas por coluna. Ninguém pondera vinte.',
+  desc: 'A Matriz Valia de Eu, Dis ou Valia como quadro interativo: uma coluna por esfera, de +5 a −5, cartões arrastáveis, salvar em JSON e exportar PDF.',
+  lead: 'Pondere, por escrito, coisas de naturezas diferentes. A posição de cada cartão é a ponderação. A linha −5 é o limite: não entra em média nem se troca por ganho em outra linha. Interrompe.',
+  full: 'Abrir em tela cheia', frame: 'Quadro da Matriz Valia',
+  note: 'Proposta do autor, ainda não validada em campo. O que você monta fica no seu navegador; use “Salvar” para guardar um arquivo.',
   chapter: 'Este é o Capítulo 16 do livro.', buy: 'Ver o livro',
 };
-const T = { ...C, warnCol: undefined, EX, lang };
-const warnColTpl = C.warnCol('{c}');
 ---
 <Base lang={lang} path="/tools/matriz/" title={name} description={C.desc}>
   <section class="section">
     <div class="wrap">
-      <p class="eyebrow no-print"><a href={lp(lang, '/tools/')}>{en ? 'Tools' : 'Ferramentas'}</a></p>
+      <p class="eyebrow"><a href={lp(lang, '/tools/')}>{en ? 'Tools' : 'Ferramentas'}</a></p>
       <h1>{name}</h1>
-      <p class="lead no-print">{C.lead}</p>
-
-      <div class="matriz-app" data-t={JSON.stringify({ ...T, warnColTpl })}>
-        <div class="head card">
-          <div class="g3">
-            <div><label for="m-title">{C.decision}</label><input id="m-title" /></div>
-            <div><label for="m-who">{C.who}</label><input id="m-who" autocomplete="name" /></div>
-            <div><label for="m-date">{C.date}</label><input id="m-date" type="date" /></div>
-          </div>
-          <div class="btn-row no-print tools-row">
-            <button class="btn btn--ghost" type="button" data-act="pen">{C.pen}</button>
-            <button class="btn btn--ghost" type="button" data-act="trip">{C.trip}</button>
-            <button class="btn btn--ghost" type="button" data-act="blank">{C.blank}</button>
-            <button class="btn btn--ghost" type="button" data-act="five">{C.five}</button>
-          </div>
-          <div class="btn-row no-print tools-row">
-            <label class="check"><input type="checkbox" id="m-pocket" /> {C.pocket}</label>
-            <button class="btn btn--ghost" type="button" data-act="addcol">+ {C.addCol}</button>
-          </div>
-          <p id="m-extag" class="small tag-ex" hidden>{C.exampleTag}</p>
-        </div>
-
-        <div class="table-wrap">
-          <table class="matriz" id="m-table"></table>
-        </div>
-        <ul id="m-warn" class="warn" aria-live="polite"></ul>
-
-        <div class="card">
-          <label for="m-evidence">{C.evidence}</label>
-          <textarea id="m-evidence" rows="3"></textarea>
-        </div>
-
-        <div class="btn-row no-print" style="margin-top:1.25rem">
-          <button class="btn" type="button" data-act="save">{C.save}</button>
-          <button class="btn btn--ghost" type="button" data-act="print">{C.print}</button>
-          <button class="btn btn--ghost" type="button" data-act="csv">{C.csv}</button>
-          <span id="m-status" class="small muted" role="status"></span>
-        </div>
-        <p class="small muted no-print">{C.tip}</p>
-      </div>
-
-      <p class="note no-print" style="margin-top:2rem">{C.chapter} <a href={lp(lang, '/book/')}>{C.buy} →</a></p>
+      <p class="lead">{C.lead}</p>
+      <p class="full"><a class="btn btn--ghost" href={board} target="_blank" rel="noopener">{C.full} ↗</a></p>
+    </div>
+    <div class="board-wrap">
+      <iframe src={board} title={C.frame} loading="lazy"></iframe>
+    </div>
+    <div class="wrap">
+      <p class="note" style="margin-top:1.5rem">{C.note} {C.chapter} <a href={lp(lang, '/book/')}>{C.buy} →</a></p>
     </div>
   </section>
 </Base>
 
-<script>
-  type Cells = Record<string, string[]>;
-  interface State { title: string; who: string; date: string; cols: string[]; cells: Cells; pocket: boolean; evidence: string }
-  const app = document.querySelector<HTMLElement>('.matriz-app')!;
-  const T = JSON.parse(app.dataset.t!);
-  const KEY = `matriz-valia-${T.lang}`;
-  const FULL = [5, 4, 3, 2, 1, -1, -2, -3, -4, -5];
-  const POCKET = [2, 1, -1, -2];
-  const table = document.getElementById('m-table') as HTMLTableElement;
-  const $in = (id: string) => document.getElementById(id) as HTMLInputElement;
-
-  let st: State = { title: '', who: '', date: new Date().toISOString().slice(0, 10), cols: [...T.EX.blank], cells: {}, pocket: false, evidence: '' };
-
-  const levels = () => (st.pocket ? POCKET : FULL);
-  const limitLevel = () => (st.pocket ? -2 : -5);
-  const cell = (lvl: number, c: number) => (st.cells[String(lvl)] ?? [])[c] ?? '';
-  const setCell = (lvl: number, c: number, v: string) => {
-    const k = String(lvl); const row = st.cells[k] ?? []; row[c] = v; st.cells[k] = row;
-  };
-  const label = (lvl: number) => (lvl > 0 ? `+${lvl}` : `−${Math.abs(lvl)}`);
-
-  function render() {
-    $in('m-title').value = st.title; $in('m-who').value = st.who; $in('m-date').value = st.date;
-    ($in('m-pocket')).checked = st.pocket; (document.getElementById('m-evidence') as HTMLTextAreaElement).value = st.evidence;
-    const head = `<thead><tr><th scope="col" class="lvl">Valia</th>${st.cols.map((c, i) => `
-      <th scope="col"><div class="colhead"><input aria-label="${T.sphere} ${i + 1}" data-col="${i}" value="${esc(c)}" />
-      <button type="button" class="x no-print" data-rm="${i}" aria-label="${T.remove}">×</button></div></th>`).join('')}</tr></thead>`;
-    const rows: string[] = [];
-    for (const lvl of levels()) {
-      if (lvl === -1) rows.push(`<tr class="valia-row"><th scope="row" class="lvl">0</th><td colspan="${st.cols.length}">${T.valiaRow}</td></tr>`);
-      const isLimit = lvl === limitLevel();
-      rows.push(`<tr class="${lvl > 0 ? 'up' : 'down'}${isLimit ? ' limit' : ''}"><th scope="row" class="lvl">${label(lvl)}${isLimit ? `<span class="lim">⛔ ${T.limit}</span><span class="limh">${T.limitHint}</span>` : ''}</th>${st.cols
-        .map((_, c) => `<td><textarea rows="2" data-l="${lvl}" data-c="${c}" aria-label="${label(lvl)} · ${esc(st.cols[c])}">${esc(cell(lvl, c))}</textarea></td>`).join('')}</tr>`);
-    }
-    table.innerHTML = head + `<tbody>${rows.join('')}</tbody>`;
-    warn();
-  }
-  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-
-  function warn() {
-    const list = document.getElementById('m-warn')!; const out: string[] = [];
-    st.cols.forEach((c, i) => {
-      const up = levels().filter((l) => l > 0).some((l) => cell(l, i).trim());
-      const down = levels().filter((l) => l < 0).some((l) => cell(l, i).trim());
-      if (up && !down) out.push(T.warnColTpl.replace('{c}', c || `${T.sphere} ${i + 1}`));
-    });
-    const anyLimit = st.cols.some((_, i) => cell(limitLevel(), i).trim());
-    if (!anyLimit) out.push(T.warnLimit);
-    list.innerHTML = out.map((w) => `<li>${esc(w)}</li>`).join('');
-  }
-
-  table.addEventListener('input', (e) => {
-    const t = e.target as HTMLInputElement | HTMLTextAreaElement;
-    if (t.dataset.col !== undefined) st.cols[Number(t.dataset.col)] = t.value;
-    if (t.dataset.l !== undefined) setCell(Number(t.dataset.l), Number(t.dataset.c), t.value);
-    document.getElementById('m-extag')!.hidden = true; warn();
-  });
-  table.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-rm]'); if (!b) return;
-    if (st.cols.length <= 1) return;
-    const i = Number(b.dataset.rm); st.cols.splice(i, 1);
-    for (const k in st.cells) st.cells[k].splice(i, 1);
-    render();
-  });
-  for (const id of ['m-title', 'm-who', 'm-date']) $in(id).addEventListener('input', (e) => {
-    const v = (e.target as HTMLInputElement).value; if (id === 'm-title') st.title = v; if (id === 'm-who') st.who = v; if (id === 'm-date') st.date = v;
-  });
-  (document.getElementById('m-evidence') as HTMLTextAreaElement).addEventListener('input', (e) => { st.evidence = (e.target as HTMLTextAreaElement).value; });
-  $in('m-pocket').addEventListener('change', (e) => { st.pocket = (e.target as HTMLInputElement).checked; render(); });
-
-  const status = (m: string) => { const s = document.getElementById('m-status')!; s.textContent = m; setTimeout(() => (s.textContent = ''), 3000); };
-  const load = (ex: { title: string; cols: string[]; cells: Cells }) => {
-    st = { ...st, title: ex.title, cols: [...ex.cols], cells: JSON.parse(JSON.stringify(ex.cells)), pocket: false };
-    render(); document.getElementById('m-extag')!.hidden = false;
-  };
-  app.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-act]'); if (!b) return;
-    const act = b.dataset.act;
-    if (act === 'pen') load(T.EX.pen);
-    if (act === 'trip') load(T.EX.trip);
-    if (act === 'blank') { st = { ...st, title: '', cols: [...T.EX.blank], cells: {}, pocket: false, evidence: '' }; render(); document.getElementById('m-extag')!.hidden = true; }
-    if (act === 'five') { const old = st.cols.length; st.cols = [...T.EX.five]; if (old > 5) for (const k in st.cells) st.cells[k].length = 5; render(); }
-    if (act === 'addcol') { st.cols.push(`${T.sphere} ${st.cols.length + 1}`); render(); }
-    if (act === 'save') { try { localStorage.setItem(KEY, JSON.stringify(st)); status(T.saved); } catch { /* armazenamento indisponível */ } }
-    if (act === 'print') {
-      if (!st.who.trim() || !st.date) { status(T.needSign); (st.who.trim() ? $in('m-date') : $in('m-who')).focus(); return; }
-      window.print();
-    }
-    if (act === 'csv') {
-      const q = (s: string) => `"${String(s ?? '').replace(/"/g, '""')}"`;
-      const lines = [[T.decision, st.title], [T.who, st.who], [T.date, st.date], [], ['Valia', ...st.cols]]
-        .map((r) => r.map(q).join(','));
-      for (const lvl of levels()) lines.push([label(lvl), ...st.cols.map((_, c) => cell(lvl, c))].map(q).join(','));
-      const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'matriz-valia.csv'; a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    }
-  });
-
-  try { const saved = localStorage.getItem(KEY); if (saved) st = { ...st, ...JSON.parse(saved) }; } catch { /* sem armazenamento */ }
-  render();
-</script>
-
 <style>
-  .head { margin: 2rem 0 1rem; }
-  .g3 { display: grid; grid-template-columns: 2fr 1.2fr 0.8fr; gap: 0.9rem; }
-  .tools-row { margin-top: 1rem; }
-  .tools-row .btn { padding: 0.5em 0.95em; font-size: 0.88rem; }
-  .check { display: flex; gap: 0.45rem; align-items: center; color: var(--text); font-size: 0.95rem; margin: 0; }
-  .tag-ex[hidden] { display: none; }
-  .tag-ex { display: inline-block; margin: 0.8rem 0 0; color: var(--cyan); font-weight: 700; }
-  .table-wrap { overflow-x: auto; border: 1px solid var(--ink-3); border-radius: var(--radius); }
-  .matriz { border-collapse: collapse; width: 100%; min-width: 640px; }
-  .matriz :global(th), .matriz :global(td) { border-bottom: 1px solid var(--ink-3); padding: 0.35rem; vertical-align: top; }
-  .matriz :global(thead th) { background: var(--ink-2); position: sticky; top: 0; }
-  .matriz :global(.lvl) { width: 7.5rem; text-align: left; font-family: var(--font-display); font-size: 1.35rem; color: var(--cream); padding-left: 0.8rem; font-weight: 400; }
-  .matriz :global(tr.up .lvl) { color: var(--euvalia); }
-  .matriz :global(tr.down .lvl) { color: var(--disvalia); }
-  .matriz :global(tr.limit) { background-image: repeating-linear-gradient(135deg, rgba(239,122,107,.16) 0 8px, transparent 8px 16px); }
-  .matriz :global(.lim) { display: block; font-family: var(--font-body); font-size: 0.78rem; font-weight: 800; color: var(--disvalia); text-transform: uppercase; letter-spacing: .05em; }
-  .matriz :global(.limh) { display: block; font-family: var(--font-body); font-size: 0.7rem; color: var(--muted); line-height: 1.3; }
-  .matriz :global(.valia-row td) { color: var(--gold-2); font-size: 0.88rem; font-weight: 600; background: rgba(209,165,74,.1); padding: 0.6rem 0.8rem; }
-  .matriz :global(.valia-row .lvl) { color: var(--gold); background: rgba(209,165,74,.1); }
-  .matriz :global(textarea) { min-height: 2.8rem; resize: vertical; font-size: 0.9rem; padding: 0.45rem 0.55rem; background: rgba(7,19,24,.6); }
-  .matriz :global(.colhead) { display: flex; gap: 0.3rem; }
-  .matriz :global(.colhead input) { font-weight: 700; color: var(--gold-2); }
-  .matriz :global(.x) { background: none; border: 1px solid var(--ink-3); color: var(--muted); border-radius: 8px; cursor: pointer; padding: 0 0.6rem; font-size: 1.1rem; }
-  .warn { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.4rem; }
-  .warn :global(li) { border-left: 3px solid var(--disvalia); padding: 0.4rem 0.8rem; background: rgba(239,122,107,.08); font-size: 0.92rem; border-radius: 0 8px 8px 0; }
-  .eyebrow a { color: var(--cyan); text-decoration: none; }
-  @media (max-width: 760px) { .g3 { grid-template-columns: 1fr; } }
-  @media print {
-    .matriz :global(textarea), .matriz :global(input) { border: 0; background: none; color: #000; resize: none; }
-    .matriz :global(.lvl) { color: #000 !important; }
-    .table-wrap { border-color: #999; overflow: visible; }
-  }
+  .full { margin: 1rem 0 1.25rem; }
+  .board-wrap { width: min(1600px, 100% - 2rem); margin: 0 auto; }
+  iframe { display: block; width: 100%; height: min(82vh, 900px); min-height: 520px; border: 1px solid rgba(236,223,196,.18); border-radius: 12px; background: #0b1418; }
 </style>

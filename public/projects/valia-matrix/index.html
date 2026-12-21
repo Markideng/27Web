@@ -624,6 +624,8 @@ function start(d) {
   let s = d && normalize(d);
   if (!s) { try { s = normalize(JSON.parse(localStorage.getItem(KEY))); } catch (e) {} }
   S = s || sample();
+  // markideng.com: ?lang=pt|en escolhe o idioma da interface (página da ferramenta no site)
+  const ql = new URLSearchParams(location.search).get('lang'); if (ql === 'pt' || ql === 'en') S.lang = ql;
   hist = [JSON.stringify(S)]; hi = 0;
   renderAll();
 }

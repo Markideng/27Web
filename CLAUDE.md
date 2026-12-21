@@ -57,4 +57,5 @@ Inglês na raiz (`/`), português em `/pt/`, mesmos caminhos. Termos: EN "Valia 
 - [ ] Textos de chamada (home e página do livro) são rascunho: o autor aprova ou troca.
 - [x] Miragi Flow copiado para `public/projects/miragi-flow/`.
 - [x] Fases da Lua copiado para `public/projects/moon-phases/`.
+- [x] ValiaMatrix copiado para `public/projects/valia-matrix/` (fonte: `Markideng/Projects`, pasta ValiaMatrix); é a ferramenta da página `/tools/matriz/` (decisão de 21/12/2026). A cópia aceita `?lang=pt|en`.
 - [ ] Troca de domínio até 30/12 (`docs/PUBLICAR.md`, Parte 2).
