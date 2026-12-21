@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { AUTHOR, BOOK, type Lang } from '../data/site';
+import { AUTHOR, BOOK, IMPRINT, LINKS, SEARCH_VERIFICATION, type Lang } from '../data/site';
 import { u } from '../lib/url';
 
 interface Props {
@@ -19,19 +19,37 @@ const enUrl = new URL(u(path), site).href;
 const ptUrl = new URL(u(`/pt${path}`), site).href;
 const canonical = lang === 'en' ? enUrl : ptUrl;
 const ogImage = new URL(u('/img/og.png'), site).href;
-const fullTitle = path === '/' ? title : `${title} · ${BOOK[lang].title}`;
+const fullTitle = path === '/' ? `${title} | ${AUTHOR}` : path === '/about/' ? `${AUTHOR} · ${title}` : path === '/book/' ? `${BOOK[lang].title} · ${AUTHOR}` : `${title} · ${BOOK[lang].title}`;
+const isBookPage = path === '/' || path === '/book/';
 
+// Dados estruturados (schema.org): site, editora, autor e livro ligados por @id.
+const root = new URL(u('/'), site).href;
+const aboutUrl = new URL(u(lang === 'en' ? '/about/' : '/pt/about/'), site).href;
+const bookUrl = (l: Lang) => new URL(u(l === 'en' ? '/book/' : '/pt/book/'), site).href;
+const FORMAT: Record<string, string> = { kindle: 'https://schema.org/EBook', 'e-book': 'https://schema.org/EBook', paperback: 'https://schema.org/Paperback', hardcover: 'https://schema.org/Hardcover' };
+const fmt = (label: string) => Object.entries(FORMAT).find(([k]) => label.toLowerCase().includes(k))?.[1];
+const editions = (Object.keys(BOOK) as Lang[]).flatMap((l) =>
+  BOOK[l].stores.filter((st) => st.href && fmt(st.label)).map((st) => ({
+    '@type': 'Book', name: BOOK[l].title, bookFormat: fmt(st.label), inLanguage: l === 'en' ? 'en' : 'pt-BR', url: st.href,
+  })),
+);
 const ld = {
   '@context': 'https://schema.org',
-  '@type': 'Book',
-  name: BOOK[lang].title,
-  alternativeHeadline: BOOK[lang].subtitle,
-  author: { '@type': 'Person', name: AUTHOR },
-  publisher: { '@type': 'Organization', name: 'Markideng' },
-  inLanguage: lang === 'en' ? 'en' : 'pt-BR',
-  datePublished: '2026-12-31',
-  url: canonical,
-  ...(lang === 'pt' ? { isbn: BOOK.pt.isbnPrint } : {}),
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${root}#website`, url: root, name: `${BOOK.en.title} · ${AUTHOR}`, inLanguage: ['en', 'pt-BR'], publisher: { '@id': `${root}#org` } },
+    { '@type': 'Organization', '@id': `${root}#org`, name: IMPRINT, url: root, email: LINKS.email, sameAs: [LINKS.linkedin] },
+    { '@type': 'Person', '@id': `${root}#author`, name: AUTHOR, url: aboutUrl, worksFor: { '@id': `${root}#org` } },
+    ...(isBookPage ? [{
+      '@type': 'Book', '@id': `${root}#book`,
+      name: BOOK[lang].title, alternativeHeadline: BOOK[lang].subtitle,
+      alternateName: (Object.keys(BOOK) as Lang[]).filter((l) => l !== lang).map((l) => BOOK[l].title),
+      author: { '@id': `${root}#author` }, publisher: { '@id': `${root}#org` },
+      inLanguage: lang === 'en' ? 'en' : 'pt-BR', datePublished: '2026-12-31',
+      url: bookUrl(lang), image: ogImage,
+      ...(lang === 'pt' ? { isbn: BOOK.pt.isbnPrint } : {}),
+      workExample: editions,
+    }] : []),
+  ],
 };
 ---
 <!doctype html>
@@ -41,6 +59,9 @@ const ld = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="author" content={AUTHOR} />
+    {SEARCH_VERIFICATION.google && <meta name="google-site-verification" content={SEARCH_VERIFICATION.google} />}
+    {SEARCH_VERIFICATION.bing && <meta name="msvalidate.01" content={SEARCH_VERIFICATION.bing} />}
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="en" href={enUrl} />
@@ -50,13 +71,17 @@ const ld = {
     <link rel="icon" type="image/png" sizes="512x512" href={u("/favicon-512.png")} />
     <link rel="apple-touch-icon" href={u("/favicon-180.png")} />
     <meta name="theme-color" content="#071318" />
-    <meta property="og:type" content="book" />
+    <meta property="og:type" content={isBookPage ? 'book' : 'website'} />
+    <meta property="og:site_name" content={BOOK[lang].title} />
+    {isBookPage && <meta property="book:author" content={AUTHOR} />}
+    {isBookPage && <meta property="book:release_date" content="2026-12-31" />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${BOOK[lang].title} — ${AUTHOR}`} />
     <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'pt_BR'} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(ld)} />

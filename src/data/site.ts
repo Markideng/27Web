@@ -97,3 +97,9 @@ export const PROJECTS = [
     tags: ['Process', 'BPMN'],
   },
 ];
+
+/**
+ * Verificação do Google Search Console e do Bing Webmaster Tools.
+ * Cole aqui só o código do "content" da meta tag que eles mostram (sem aspas extras).
+ */
+export const SEARCH_VERIFICATION = { google: '', bing: '' };

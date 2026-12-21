@@ -64,6 +64,24 @@ Depois de editar: envie para a `main`. O site se atualiza sozinho em 1 ou 2 minu
 
 ---
 
+## Parte 5 — SEO (depois da troca de domínio)
+
+O site já entrega: título e descrição por página, nome do autor nos títulos, `canonical`, `hreflang` EN/PT,
+sitemap (`/sitemap-index.xml`, citado no `robots.txt`), Open Graph para LinkedIn e dados estruturados
+(schema.org) ligando site → Markideng → Marki Deng Schatzmann → livro → edições da Amazon.
+
+1. **Google Search Console** (search.google.com/search-console) → Adicionar propriedade → **Prefixo do URL** → `https://www.markideng.com/`
+   → método **Tag HTML** → copie só o código do `content="..."` → cole em `SEARCH_VERIFICATION.google` (`src/data/site.ts`) → envie para a `main` → **Verificar**.
+2. No Search Console: **Sitemaps** → `sitemap-index.xml` → Enviar. Depois, **Inspeção de URL** na home e em `/book/` → Solicitar indexação.
+3. **Bing Webmaster Tools** (bing.com/webmasters): importe do Search Console (um clique). Se pedir tag, cole em `SEARCH_VERIFICATION.bing`.
+4. **Amazon Author Central** (author.amazon.com): crie a página de autor "Marki Deng Schatzmann", ligue os 4 formatos e coloque `https://www.markideng.com` como site.
+5. **Teste dos dados estruturados**: search.google.com/test/rich-results → cole `https://www.markideng.com/book/`.
+6. **LinkedIn Post Inspector** (linkedin.com/post-inspector) → cole a home para atualizar a prévia.
+
+O nome precisa ser sempre igual em todo lugar: **Marki Deng Schatzmann** (Amazon, LinkedIn, site, capa).
+
+---
+
 ## Rodar no seu computador
 
 ```bash
