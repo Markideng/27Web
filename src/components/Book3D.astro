@@ -57,34 +57,72 @@ const flip = lang === 'en' ? 'Turn the book over' : 'Virar o livro';
     let flipped = false;
     let angle = REST;
     const apply = () => { book.style.transform = `rotateY(${angle}deg)`; };
-    book.addEventListener('click', () => {
+    let dragged = false, lastPointer = 'mouse';
+    book.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; });
+    book.addEventListener('click', (e) => {
+      if (dragged) { e.preventDefault(); dragged = false; return; }
       flipped = !flipped;
       book.setAttribute('aria-pressed', String(flipped));
-      angle = flipped ? 180 + REST : REST;
+      angle = lastPointer === 'mouse' ? (flipped ? 180 + REST : REST) : angle + 180; // no toque, vira de onde está
+      book.style.transition = '';
       apply();
     });
     if (!reduce) {
       const stage = book.parentElement!;
       stage.addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'touch') return;
+        if (e.pointerType !== 'mouse') return;
         const r = stage.getBoundingClientRect();
         const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
         angle = 180 - x * 240; // 180 (contracapa) … 90 (lombada) … −20 (frente) … −60
         book.style.transition = 'transform 0.25s ease-out';
         apply();
       });
-      stage.addEventListener('pointerleave', () => {
+      stage.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'mouse') return;
         book.style.transition = '';
         angle = flipped ? 180 + REST : REST;
         apply();
       });
+
+      // Celular e tablet: o livro gira devagar sozinho; arrastar com o dedo gira na mão.
+      const touchDevice = matchMedia('(hover: none), (pointer: coarse)').matches;
+      let spinning = touchDevice, last = 0, resumeT = 0;
+      const spin = (t: number) => {
+        if (spinning) {
+          if (last) { angle = (angle + (t - last) * 0.03) % 360; book.style.transition = 'none'; apply(); }
+          last = t;
+        } else last = 0;
+        requestAnimationFrame(spin);
+      };
+      if (touchDevice) requestAnimationFrame(spin);
+
+      let startX = 0, startAngle = 0, id = -1;
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse') return;
+        id = e.pointerId; startX = e.clientX; startAngle = angle; dragged = false;
+        spinning = false; clearTimeout(resumeT);
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== id) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 6) dragged = true;
+        angle = startAngle + dx * 0.8;
+        book.style.transition = 'none'; apply();
+      });
+      const end = (e: PointerEvent) => {
+        if (e.pointerId !== id) return;
+        id = -1;
+        resumeT = window.setTimeout(() => { spinning = touchDevice; }, 4000);
+      };
+      stage.addEventListener('pointerup', end);
+      stage.addEventListener('pointercancel', end);
     }
     apply();
   });
 </script>
 
 <style>
-  .book-stage { perspective: 1400px; display: grid; place-items: center; padding: 1rem 2rem; min-height: 100%; }
+  .book-stage { touch-action: pan-y; perspective: 1400px; display: grid; place-items: center; padding: 1rem 2rem; min-height: 100%; }
   .book {
     --w: clamp(210px, 26vw, 300px); --h: calc(var(--w) * 1.5); --d: calc(var(--w) * 0.134);
     position: relative; width: var(--w); height: var(--h);
