@@ -72,22 +72,26 @@ const L = lang === 'en'
       dots.forEach((d, i) => d.classList.toggle('on', i === front % real));
     };
     const go = (to: number) => { index = to; angle = -index * step; render(); };
-    const stopAuto = () => { if (auto) { clearInterval(auto); auto = undefined; } };
+    // Gira sempre; só para com o mouse sobre o menu. Entre um giro e outro, fica 2 s parado.
+    const TURN_MS = 800, PAUSE_MS = 2000;
+    let hovering = false;
+    const stopAuto = () => { if (auto) { clearTimeout(auto); auto = undefined; } };
+    const schedule = () => { stopAuto(); if (!hovering) auto = window.setTimeout(() => { go(index + 1); schedule(); }, TURN_MS + PAUSE_MS); };
 
-    root.querySelector('.prev')!.addEventListener('click', () => { stopAuto(); go(index - 1); });
-    root.querySelector('.next')!.addEventListener('click', () => { stopAuto(); go(index + 1); });
+    root.querySelector('.prev')!.addEventListener('click', () => { go(index - 1); schedule(); });
+    root.querySelector('.next')!.addEventListener('click', () => { go(index + 1); schedule(); });
     viewport.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') { stopAuto(); go(index - 1); e.preventDefault(); }
-      if (e.key === 'ArrowRight') { stopAuto(); go(index + 1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { go(index - 1); schedule(); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { go(index + 1); schedule(); e.preventDefault(); }
     });
 
     // Clique num cartão de lado: gira até ele em vez de navegar.
     slots.forEach((s, i) => s.querySelector('a')!.addEventListener('click', (e) => {
       if (moved > 6) { e.preventDefault(); return; }
       if (i !== mod(index)) {
-        e.preventDefault(); stopAuto();
+        e.preventDefault();
         const diff = ((i - mod(index) + n + n / 2) % n) - n / 2;
-        go(index + diff);
+        go(index + diff); schedule();
       }
     }));
 
@@ -104,15 +108,13 @@ const L = lang === 'en'
     window.addEventListener('pointerup', () => {
       if (!dragging) return;
       dragging = false; ring.classList.remove('dragging');
-      go(Math.round(-angle / step));
+      go(Math.round(-angle / step)); schedule();
       setTimeout(() => { moved = 0; }, 0);
     });
 
-    // Giro automático lento, que para no mouse, no foco ou na primeira interação.
-    const startAuto = () => { if (!auto) auto = window.setInterval(() => go(index + 1), 4500); };
-    root.addEventListener('mouseenter', stopAuto);
-    root.addEventListener('focusin', stopAuto);
-    startAuto();
+    root.addEventListener('mouseenter', () => { hovering = true; stopAuto(); });
+    root.addEventListener('mouseleave', () => { hovering = false; schedule(); });
+    schedule();
 
     window.addEventListener('resize', layout);
     layout();

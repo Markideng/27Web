@@ -5,7 +5,7 @@ import Chooser3D from '../components/Chooser3D.astro';
 import BuyButtons from '../components/BuyButtons.astro';
 import { ICONS } from '../components/icons';
 import { AUTHOR, BOOK, PROJECTS, TERMS, type Lang } from '../data/site';
-import { lp } from '../lib/url';
+import { lp, u } from '../lib/url';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -140,7 +140,7 @@ const C = {
             <h3>{p[lang].name}</h3>
             <p>{p[lang].blurb}</p>
             {p.url
-              ? <a class="btn btn--ghost" href={p.url} target="_blank" rel="noopener">{C.open} →</a>
+              ? <a class="btn btn--ghost" href={p.url.startsWith('/') ? u(p.url) : p.url} target={p.url.startsWith('/') ? undefined : '_blank'} rel="noopener">{C.open} →</a>
               : <span class="btn btn--ghost" aria-disabled="true">{C.soon}</span>}
           </article>
         ))}

@@ -16,6 +16,8 @@ Feito em Astro, publicado no GitHub Pages por GitHub Actions. Versão 1 montada 
 2. Mostrar projetos e artefatos (ferramentas do livro, Fases da Lua, Miragi Flow…).
 3. Currículo de forma indireta: só um link discreto na página About.
 
+Links do autor apontam para a empresa: LinkedIn `linkedin.com/company/markideng/`, e-mail `markideng@markideng.com`.
+
 ## Idiomas
 
 Inglês na raiz (`/`), português em `/pt/`, mesmos caminhos. Termos: EN "Matriz Valia" e "Valia Index"; PT "Matriz Valia" e "Índice Valia" (decisão do autor de 21/12/2026). Ficam em `TERMS`, em `src/data/site.ts`.
@@ -50,8 +52,9 @@ Inglês na raiz (`/`), português em `/pt/`, mesmos caminhos. Termos: EN "Matriz
 
 ## Pendências
 
-- [ ] Link da UICLAP, capas reais (`public/img/cover-en.jpg`, `cover-pt.jpg`), link público do Miragi Flow, URL do formulário de contato.
+- [ ] Link da UICLAP; capas reais (frente, contracapa e lombada em `public/img/`, nomes em `BOOK.*.coverImage/backImage/spineImage`); URL do formulário de contato.
 - [ ] Títulos dos capítulos em inglês: conferir com a edição em inglês (`CONTENTS.en`).
 - [ ] Textos de chamada (home e página do livro) são rascunho: o autor aprova ou troca.
-- [ ] Portar o HTML dos projetos para `/projects/<slug>/` (hoje os cartões levam aos artefatos no Claude).
+- [x] Miragi Flow copiado para `public/projects/miragi-flow/`.
+- [ ] Fases da Lua: falta o HTML do autor em `public/projects/moon-phases/`.
 - [ ] Troca de domínio até 30/12 (`docs/PUBLICAR.md`, Parte 2).

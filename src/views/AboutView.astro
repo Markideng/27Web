@@ -14,8 +14,8 @@ const C = {
     reason: 'Reason', reasons: ['Interview or podcast', 'Talk or workshop', 'Book club or reading group', 'Using the tools with a team', 'Other'],
     name: 'Name', email: 'Email', org: 'Organization (optional)', msg: 'Message',
     consent: 'I agree that my name, email and message are stored only to answer me (see Privacy).',
-    send: 'Send', sent: 'Thank you. Your message was sent.', fail: 'Sending failed. Please write on LinkedIn.',
-    linkedin: 'Write on LinkedIn', profile: 'Professional background',
+    send: 'Send', sent: 'Thank you. Your message was sent.', fail: 'Sending failed. Please write to markideng@markideng.com.',
+    linkedin: 'Markideng on LinkedIn', profile: 'Professional background',
   },
   pt: {
     title: 'O autor', desc: 'Marki Deng Schatzmann: trinta anos de indústria e uma pergunta — o que é, de fato, Valor?',
@@ -23,8 +23,8 @@ const C = {
     reason: 'Motivo', reasons: ['Entrevista ou podcast', 'Palestra ou workshop', 'Clube de leitura', 'Usar as ferramentas com uma equipe', 'Outro'],
     name: 'Nome', email: 'E-mail', org: 'Organização (opcional)', msg: 'Mensagem',
     consent: 'Concordo que meu nome, e-mail e mensagem sejam guardados só para me responder (ver Privacidade).',
-    send: 'Enviar', sent: 'Obrigado. Sua mensagem foi enviada.', fail: 'O envio falhou. Escreva pelo LinkedIn.',
-    linkedin: 'Escrever pelo LinkedIn', profile: 'Trajetória profissional',
+    send: 'Enviar', sent: 'Obrigado. Sua mensagem foi enviada.', fail: 'O envio falhou. Escreva para markideng@markideng.com.',
+    linkedin: 'Markideng no LinkedIn', profile: 'Trajetória profissional',
   },
 }[lang];
 ---
@@ -58,9 +58,12 @@ const C = {
           <p class="status" role="status" aria-live="polite"></p>
         </form>
       )}
-      <p class="btn-row" style="margin-top:1rem">
-        <a class="btn btn--ghost" href={LINKS.linkedin} target="_blank" rel="me noopener">{C.linkedin} →</a>
-      </p>
+      <div class="direct">
+        <a class="mail" href={`mailto:${LINKS.email}`}>✉ {LINKS.email}</a>
+        <a class="li" href={LINKS.linkedin} target="_blank" rel="noopener" aria-label={C.linkedin} title={C.linkedin}>
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+        </a>
+      </div>
       <p class="small muted profile"><a href={LINKS.profile}>{C.profile} →</a></p>
     </div>
   </section>
@@ -86,6 +89,11 @@ const C = {
   .consent { display: flex; gap: 0.6rem; align-items: flex-start; color: var(--text); font-size: 0.9rem; }
   .status { margin: 0; color: var(--euvalia); }
   .profile { margin-top: 2.5rem; }
+  .direct { display: flex; align-items: center; gap: 1.5rem; margin-top: 1.25rem; flex-wrap: wrap; }
+  .mail { font-size: 1.15rem; font-weight: 700; color: var(--gold-2); text-decoration: none; }
+  .mail:hover { color: var(--cream); }
+  .li { color: var(--cream); display: inline-flex; }
+  .li:hover { color: var(--gold-2); }
   .profile a { color: var(--muted); }
   @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
 </style>

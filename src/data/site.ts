@@ -27,8 +27,10 @@ export const BOOK = {
       { label: 'Paperback', href: 'https://www.amazon.com/dp/B0HX4BN3K7' },
       { label: 'Hardcover', href: 'https://www.amazon.com/dp/B0HX23F4Z5' },
     ] as StoreLink[],
-    /** Capa em /public/img (ex.: 'cover-en.jpg'). Vazio = capa desenhada em CSS. */
-    coverImage: '',
+    /** Imagens em /public/img. Vazio = capa desenhada em CSS. */
+    coverImage: '',   // frente, ex.: 'cover-en.jpg'
+    backImage: '',    // contracapa, ex.: 'back-en.jpg'
+    spineImage: '',   // lombada, ex.: 'spine-en.jpg'
   },
   pt: {
     title: 'Eu, Dis ou Valia',
@@ -40,6 +42,8 @@ export const BOOK = {
       { label: 'Livro impresso (UICLAP)', href: '' },
     ] as StoreLink[],
     coverImage: '',
+    backImage: '',
+    spineImage: '',
     isbnPrint: '978-65-02-60627-8',
   },
 };
@@ -51,7 +55,9 @@ export const OTHER_EDITION = {
 };
 
 export const LINKS = {
-  linkedin: 'https://linkedin.com/in/markideng/',
+  /** Todo link do autor aponta para a empresa (decisão de 21/12/2026). */
+  linkedin: 'https://www.linkedin.com/company/markideng/',
+  email: 'markideng@markideng.com',
   /** Site antigo (currículo), intacto, depois da troca de domínio. */
   profile: 'https://markideng.github.io/web/',
 };
@@ -65,6 +71,7 @@ export const CONTACT_ENDPOINT = '';
 export const PROJECTS = [
   {
     slug: 'moon-phases',
+    // Cópia local pendente: quando public/projects/moon-phases/index.html existir, trocar por '/projects/moon-phases/'.
     url: 'https://claude.ai/artifact/ABj9Ruko5mH829ALKiVvMU',
     en: {
       name: 'Moon Phase Simulator',
@@ -78,8 +85,8 @@ export const PROJECTS = [
   },
   {
     slug: 'miragi-flow',
-    // Artefato ainda privado: colar o link público quando o autor liberar.
-    url: '',
+    // Cópia local em public/projects/miragi-flow/ (independente do claude.ai).
+    url: '/projects/miragi-flow/',
     en: {
       name: 'Miragi Flow',
       blurb: 'Process flow editor with swimlanes by area, columns by phase, BPMN elements and snapping connectors.',

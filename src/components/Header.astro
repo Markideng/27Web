@@ -14,7 +14,7 @@ const isActive = (p: string) => path.startsWith(p);
 <header class="site">
   <div class="wrap bar">
     <a class="logo" href={lp(lang, '/')} aria-label="Markideng — home">
-      <span class="logo__mark" aria-hidden="true">◆</span> Markideng
+      <img class="logo__mark" src={u('/img/markideng-logo-white-sm.png')} alt="" width="26" height="30" /> Markideng
     </a>
     <nav aria-label={lang === 'en' ? 'Main' : 'Principal'}>
       <ul>
@@ -40,8 +40,8 @@ const isActive = (p: string) => path.startsWith(p);
     border-bottom: 1px solid var(--ink-3);
   }
   .bar { display: flex; align-items: center; gap: 1.5rem; min-height: 64px; }
-  .logo { font-family: var(--font-display); font-size: 1.35rem; letter-spacing: 0.04em; color: var(--cream); text-decoration: none; text-transform: uppercase; }
-  .logo__mark { color: var(--gold); font-size: 0.9em; }
+  .logo { display: flex; align-items: center; gap: 0.55rem; font-family: var(--font-display); font-size: 1.35rem; letter-spacing: 0.04em; color: var(--cream); text-decoration: none; text-transform: uppercase; }
+  .logo__mark { height: 30px; width: auto; display: block; }
   nav ul { list-style: none; display: flex; gap: 1.25rem; margin: 0; padding: 0; }
   nav a { color: var(--text); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
   nav a[aria-current='page'], nav a:hover { color: var(--gold-2); }
