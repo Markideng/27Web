@@ -45,7 +45,7 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL || steps.pages.outputs.origin || 'https://markideng.github.io' }}
           SITE_BASE: ${{ vars.SITE_BASE || steps.pages.outputs.base_path || '/' }}
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
 
