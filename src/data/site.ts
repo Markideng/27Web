@@ -38,8 +38,8 @@ export const BOOK = {
     release: '31 de dezembro de 2026',
     stores: [
       { label: 'E-book Kindle', href: 'https://www.amazon.com.br/dp/B0HWZ9H6RW', note: 'Pré-venda' },
-      // Impresso pela UICLAP: colar o link da página do livro quando estiver no ar.
-      { label: 'Livro impresso (UICLAP)', href: '' },
+      // Impresso pela UICLAP (ISBN 978-65-02-60627-8).
+      { label: 'Livro impresso (UICLAP)', href: 'https://loja.uiclap.com/titulo/ua240561' },
     ] as StoreLink[],
     // Mesma capa nas duas línguas (decisão do autor, 21/12/2026).
     coverImage: 'cover-en.jpg',

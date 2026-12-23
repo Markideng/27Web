@@ -23,7 +23,7 @@ Links do autor apontam para a empresa: LinkedIn `linkedin.com/company/markideng/
 
 ## Idiomas
 
-Inglês na raiz (`/`), português em `/pt/`, mesmos caminhos. Termos: EN "Valia Matrix" e "Valia Index"; PT "Matriz Valia" e "Índice Valia" (decisões do autor de 21/12/2026; "Matrix" no inglês). Ficam em `TERMS`, em `src/data/site.ts`.
+Inglês na raiz (`/`), português em `/pt/`, mesmos caminhos. Termos: EN "Valia Yardstick", "Valia Matrix" e "Valia Index"; PT "Matriz Valia" e "Índice Valia" (decisões do autor de 21/12/2026; "Matrix" no inglês). Ficam em `TERMS`, em `src/data/site.ts`.
 
 ## Onde está cada coisa
 
@@ -57,7 +57,8 @@ Inglês na raiz (`/`), português em `/pt/`, mesmos caminhos. Termos: EN "Valia 
 
 ## Pendências
 
-- [ ] Link da UICLAP; URL do formulário de contato.
+- [x] Link da UICLAP (loja.uiclap.com/titulo/ua240561).
+- [ ] URL do formulário de contato.
 - [ ] Títulos dos capítulos em inglês: conferir com a edição em inglês (`CONTENTS.en`).
 - [ ] Textos de chamada (home e página do livro) são rascunho: o autor aprova ou troca.
 - [x] Miragi Flow copiado para `public/projects/miragi-flow/`.

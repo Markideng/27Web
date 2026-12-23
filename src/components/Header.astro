@@ -25,8 +25,10 @@ const isActive = (p: string) => path.startsWith(p);
     </nav>
     <div class="right">
       <div class="lang" role="group" aria-label={lang === 'en' ? 'Language' : 'Idioma'}>
-        <a href={u(path)} hreflang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
-        <a href={u(`/pt${path}`)} hreflang="pt-BR" aria-current={lang === 'pt' ? 'true' : undefined}>PT</a>
+        <a href={u(path)} hreflang="en" aria-current={lang === 'en' ? 'true' : undefined}>
+          <svg class="flag" viewBox="0 0 19 13" aria-hidden="true"><rect width="19" height="13" fill="#b22234"/><path d="M0 1.5h19M0 3.5h19M0 5.5h19M0 7.5h19M0 9.5h19M0 11.5h19" stroke="#fff" stroke-width="1"/><rect width="8" height="7" fill="#3c3b6e"/><g fill="#fff"><circle cx="1.6" cy="1.5" r=".45"/><circle cx="4" cy="1.5" r=".45"/><circle cx="6.4" cy="1.5" r=".45"/><circle cx="2.8" cy="3.5" r=".45"/><circle cx="5.2" cy="3.5" r=".45"/><circle cx="1.6" cy="5.5" r=".45"/><circle cx="4" cy="5.5" r=".45"/><circle cx="6.4" cy="5.5" r=".45"/></g></svg>EN</a>
+        <a href={u(`/pt${path}`)} hreflang="pt-BR" aria-current={lang === 'pt' ? 'true' : undefined}>
+          <svg class="flag" viewBox="0 0 19 13" aria-hidden="true"><rect width="19" height="13" fill="#009c3b"/><path d="M9.5 1.4 17.6 6.5 9.5 11.6 1.4 6.5z" fill="#ffdf00"/><circle cx="9.5" cy="6.5" r="3" fill="#002776"/><path d="M6.6 5.9q3-.9 5.8.9" stroke="#fff" stroke-width=".6" fill="none"/></svg>PT</a>
       </div>
       <a class="btn buy" href={`${lp(lang, '/book/')}#buy`}>{buy}</a>
     </div>
@@ -47,7 +49,9 @@ const isActive = (p: string) => path.startsWith(p);
   nav a[aria-current='page'], nav a:hover { color: var(--gold-2); }
   .right { margin-left: auto; display: flex; align-items: center; gap: 1rem; }
   .lang { display: flex; border: 1px solid var(--ink-3); border-radius: 999px; overflow: hidden; }
-  .lang a { padding: 0.3rem 0.65rem; font-size: 0.8rem; font-weight: 700; color: var(--muted); text-decoration: none; }
+  .lang a { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.65rem; font-size: 0.8rem; font-weight: 700; color: var(--muted); text-decoration: none; }
+  .flag { width: 17px; height: 12px; border-radius: 2px; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.15); opacity: .75; }
+  .lang a[aria-current='true'] .flag, .lang a:hover .flag { opacity: 1; }
   .lang a[aria-current='true'] { background: var(--ink-3); color: var(--cream); }
   .buy { padding: 0.55em 1em; font-size: 0.9rem; }
   @media (max-width: 860px) {

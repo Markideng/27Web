@@ -13,7 +13,7 @@ export const VOCAB: Record<Lang, { term: string; def: string; ch: string }[]> = 
     { term: 'Método Valia', ch: 'Parte V', def: 'O processo proposto no livro, em três fases — mercado, dentro da empresa e função. Mais um método do que uma fórmula.' },
   ],
   en: [
-    { term: 'Valia', ch: 'Ch. 7', def: 'The reference of Value declared in writing before you measure: for whom it holds and by when. It is what was agreed in a contract or target or, failing that, the current state. It is the zero of the ruler.' },
+    { term: 'Valia', ch: 'Ch. 7', def: 'The reference of Value declared in writing before you measure: for whom it holds and by when. It is what was agreed in a contract or target or, failing that, the current state. It is the zero of the yardstick.' },
     { term: 'Euvalia', ch: 'Ch. 7', def: 'The concrete effect above Valia and outside the tolerance: a real gain, verified after the action. A promise is not Euvalia, and neither is excess nobody uses.' },
     { term: 'Disvalia', ch: 'Ch. 7', def: 'Value with a negative sign: the result that falls below Valia or goes against the declared values — even when it improved on the past.' },
     { term: 'Valia Matrix', ch: 'Ch. 16', def: 'The sheet where things of different natures are weighed in writing: one column per sphere, what you want from +5 to +1, the Disvalia from −1 to −4 and the limit on row −5. Signed and dated before the result.' },
@@ -38,7 +38,7 @@ export const CONTENTS: Record<Lang, { part: string; chapters: string[] }[]> = {
     { part: 'Prologue — The mural', chapters: [] },
     { part: 'Part I — The problem', chapters: ['A word bigger than any slide', 'When the sum of the parts is less than the whole'] },
     { part: 'Part II — Where Value comes from', chapters: ['From the shell to the token and back', 'Value without a price tag', 'Price is a value, not the Value', 'The removal test'] },
-    { part: 'Part III — The spectrum: Valia, Euvalia, Disvalia', chapters: ['The ruler: above, on the mark, below', 'Who declares the reference', 'The system working for the system', 'Experience measures the negative first', 'The Via Negativa'] },
+    { part: 'Part III — The spectrum: Valia, Euvalia, Disvalia', chapters: ['The yardstick: above, on the mark, below', 'Who declares the reference', 'The system working for the system', 'Experience measures the negative first', 'The Via Negativa'] },
     { part: 'Part IV — The tools that exist', chapters: ['A tool’s value is in its use', 'The leaky matrix', 'Good intentions don’t guarantee Value'] },
     { part: 'Part V — The proposal', chapters: ['Conflicts: types, parties, deadlines, consequences', 'The Valia Matrix: simple and complex', 'The Valia Index: no GPS, use the Sun', 'Not every problem is a nail'] },
     { part: 'Part VI — The future of Value', chapters: ['Obedient intelligence', 'Nobody pressed the button', 'Work, scarcity and the entry door'] },
