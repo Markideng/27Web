@@ -26,7 +26,7 @@ const isBookPage = path === '/' || path === '/book/';
 const root = new URL(u('/'), site).href;
 const aboutUrl = new URL(u(lang === 'en' ? '/about/' : '/pt/about/'), site).href;
 const bookUrl = (l: Lang) => new URL(u(l === 'en' ? '/book/' : '/pt/book/'), site).href;
-const FORMAT: Record<string, string> = { kindle: 'https://schema.org/EBook', 'e-book': 'https://schema.org/EBook', paperback: 'https://schema.org/Paperback', hardcover: 'https://schema.org/Hardcover' };
+const FORMAT: Record<string, string> = { kindle: 'https://schema.org/EBook', 'e-book': 'https://schema.org/EBook', paperback: 'https://schema.org/Paperback', 'capa comum': 'https://schema.org/Paperback', impresso: 'https://schema.org/Paperback', hardcover: 'https://schema.org/Hardcover' };
 const fmt = (label: string) => Object.entries(FORMAT).find(([k]) => label.toLowerCase().includes(k))?.[1];
 const editions = (Object.keys(BOOK) as Lang[]).flatMap((l) =>
   BOOK[l].stores.filter((st) => st.href && fmt(st.label)).map((st) => ({
