@@ -87,7 +87,7 @@ const C = {
       <div>
         <h2>{C.sampleTitle}</h2>
         <p>{C.sampleText}</p>
-        <a class="btn btn--ghost" href={b.stores[0].href} target="_blank" rel="noopener">{C.sampleCta} →</a>
+        <a class="btn btn--ghost" href={(b.stores.find((s) => s.label.includes('Kindle')) ?? b.stores[0]).href} target="_blank" rel="noopener">{C.sampleCta} →</a>
         <h2 style="margin-top:3rem">{C.authorTitle}</h2>
         <p set:html={md(ABOUT[lang][0])} />
         <a href={lp(lang, '/about/')}>{C.authorMore} →</a>

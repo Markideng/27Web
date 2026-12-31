@@ -15,7 +15,8 @@ export const TERMS = {
 } as const;
 
 /** Lojas. Os links usam o ASIN do painel do KDP (formato amazon.com/dp/ASIN). */
-export interface StoreLink { label: string; href: string; note?: string }
+/** best: destaque (botão dourado com brilho e selo). */
+export interface StoreLink { label: string; href: string; note?: string; best?: boolean }
 
 export const BOOK = {
   en: {
@@ -37,11 +38,11 @@ export const BOOK = {
     subtitle: 'O espectro do Valor nas decisões humanas',
     release: '31 de dezembro de 2026',
     stores: [
+      // Impresso pela UICLAP (ISBN 978-65-02-60627-8): o livro físico mais barato, em destaque (autor, 31/12/2026).
+      { label: 'Livro físico (UICLAP)', href: 'https://loja.uiclap.com/titulo/ua240561', note: 'Mais barato', best: true },
       { label: 'E-book Kindle', href: 'https://www.amazon.com.br/dp/B0HWZ9H6RW', note: 'Pré-venda' },
       // Capa comum pelo KDP: o ASIN é o ISBN-10 (650260627X = 978-65-02-60627-8). Painel do KDP de 23/12/2026.
       { label: 'Capa comum (Amazon)', href: 'https://www.amazon.com/dp/650260627X' },
-      // Impresso pela UICLAP (ISBN 978-65-02-60627-8).
-      { label: 'Livro impresso (UICLAP)', href: 'https://loja.uiclap.com/titulo/ua240561' },
     ] as StoreLink[],
     // Mesma capa nas duas línguas (decisão do autor, 21/12/2026).
     coverImage: 'cover-en.jpg',
@@ -53,7 +54,7 @@ export const BOOK = {
 
 /** A outra edição, mostrada como linha secundária. */
 export const OTHER_EDITION = {
-  en: { label: 'Também em português', href: BOOK.pt.stores[0].href },
+  en: { label: 'Também em português', href: BOOK.pt.stores.find((s) => s.label.includes('Kindle'))!.href },
   pt: { label: 'Also in English', href: BOOK.en.stores[0].href },
 };
 
