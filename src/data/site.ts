@@ -38,8 +38,8 @@ export const BOOK = {
     subtitle: 'O espectro do Valor nas decisões humanas',
     release: '31 de dezembro de 2026',
     stores: [
-      // Impresso pela UICLAP (ISBN 978-65-02-60627-8): o livro físico mais barato, em destaque (autor, 31/12/2026).
-      { label: 'Livro físico (UICLAP)', href: 'https://loja.uiclap.com/titulo/ua240561', note: 'Mais barato', best: true },
+      // Impresso pela UICLAP (ISBN 978-65-02-60627-8): em destaque, sem selo (autor, 31/12/2026).
+      { label: 'Livro físico (UICLAP)', href: 'https://loja.uiclap.com/titulo/ua240561', best: true },
       { label: 'E-book Kindle', href: 'https://www.amazon.com.br/dp/B0HWZ9H6RW' },
       // Capa comum pelo KDP: o ASIN é o ISBN-10 (650260627X = 978-65-02-60627-8). Painel do KDP de 23/12/2026.
       { label: 'Capa comum (Amazon)', href: 'https://www.amazon.com/dp/650260627X' },
