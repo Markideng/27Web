@@ -16,7 +16,7 @@ export const TERMS = {
 
 /** Lojas. Os links usam o ASIN do painel do KDP (formato amazon.com/dp/ASIN). */
 /** best: destaque (botão dourado com brilho e selo). */
-export interface StoreLink { label: string; href: string; note?: string; best?: boolean }
+export interface StoreLink { label: string; href: string; note?: string; best?: boolean; flag?: 'us' }
 
 export const BOOK = {
   en: {
@@ -42,7 +42,8 @@ export const BOOK = {
       { label: 'Livro físico (UICLAP)', href: 'https://loja.uiclap.com/titulo/ua240561', best: true },
       { label: 'E-book Kindle', href: 'https://www.amazon.com.br/dp/B0HWZ9H6RW' },
       // Capa comum pelo KDP: o ASIN é o ISBN-10 (650260627X = 978-65-02-60627-8). Painel do KDP de 23/12/2026.
-      { label: 'Capa comum (Amazon)', href: 'https://www.amazon.com/dp/650260627X' },
+      // Vendido na amazon.com (EUA): não entrega no Brasil. Selo com bandeira (autor, 31/12/2026).
+      { label: 'Capa comum', href: 'https://www.amazon.com/dp/650260627X', note: 'Amazon.com · EUA', flag: 'us' },
     ] as StoreLink[],
     // Mesma capa nas duas línguas (decisão do autor, 21/12/2026).
     coverImage: 'cover-en.jpg',
