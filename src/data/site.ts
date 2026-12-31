@@ -24,7 +24,7 @@ export const BOOK = {
     subtitle: 'The spectrum of Value in human decisions',
     release: 'December 31, 2026',
     stores: [
-      { label: 'Kindle eBook', href: 'https://www.amazon.com/dp/B0HWZJ3K3K', note: 'Pre-order' },
+      { label: 'Kindle eBook', href: 'https://www.amazon.com/dp/B0HWZJ3K3K' },
       { label: 'Paperback', href: 'https://www.amazon.com/dp/B0HX4BN3K7' },
       { label: 'Hardcover', href: 'https://www.amazon.com/dp/B0HX23F4Z5' },
     ] as StoreLink[],
@@ -40,7 +40,7 @@ export const BOOK = {
     stores: [
       // Impresso pela UICLAP (ISBN 978-65-02-60627-8): o livro físico mais barato, em destaque (autor, 31/12/2026).
       { label: 'Livro físico (UICLAP)', href: 'https://loja.uiclap.com/titulo/ua240561', note: 'Mais barato', best: true },
-      { label: 'E-book Kindle', href: 'https://www.amazon.com.br/dp/B0HWZ9H6RW', note: 'Pré-venda' },
+      { label: 'E-book Kindle', href: 'https://www.amazon.com.br/dp/B0HWZ9H6RW' },
       // Capa comum pelo KDP: o ASIN é o ISBN-10 (650260627X = 978-65-02-60627-8). Painel do KDP de 23/12/2026.
       { label: 'Capa comum (Amazon)', href: 'https://www.amazon.com/dp/650260627X' },
     ] as StoreLink[],
