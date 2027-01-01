@@ -56,6 +56,25 @@ const ld = {
 <html lang={lang === 'en' ? 'en' : 'pt-BR'}>
   <head>
     <meta charset="utf-8" />
+    {lang === 'en' && (
+      <script is:inline define:vars={{ ptHref: u(`/pt${path}`) }}>
+        // Visitante do Brasil vai para o português, sem pedir nada: usa só o fuso horário e o idioma
+        // que o navegador já informa. Quem escolheu EN no seletor (ou abriu com ?lang=en) fica no inglês.
+        (function () {
+          try {
+            if (/bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent)) return;
+            var q = new URLSearchParams(location.search).get('lang');
+            if (q === 'en') { localStorage.setItem('lang', 'en'); return; }
+            var saved = localStorage.getItem('lang');
+            if (saved === 'en') return;
+            var tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+            var br = /^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Maceio|Belem|Araguaina|Santarem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Eirunepe|Noronha)$/.test(tz)
+              || (navigator.languages || [navigator.language]).some(function (l) { return /^pt-br$/i.test(l); });
+            if (saved === 'pt' || br) location.replace(ptHref + location.hash);
+          } catch (e) {}
+        })();
+      </script>
+    )}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -101,6 +120,12 @@ const ld = {
       </div>
     )}
     <script>
+      // Guarda a escolha feita no seletor EN/PT: ela vale mais que a detecção automática.
+      document.querySelectorAll<HTMLAnchorElement>('.lang a[hreflang]').forEach((a) => {
+        a.addEventListener('click', () => {
+          try { localStorage.setItem('lang', a.hreflang.startsWith('pt') ? 'pt' : 'en'); } catch {}
+        });
+      });
       // Sugere a versão em português a quem tem o navegador em português. Sem redirecionar.
       const banner = document.querySelector<HTMLElement>('.lang-banner');
       if (banner) {
